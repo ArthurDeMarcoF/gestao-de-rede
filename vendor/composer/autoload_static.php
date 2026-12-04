@@ -31,6 +31,7 @@ class ComposerStaticInitc9c4554746f9331a3d1f3f9923e91a0d
             'Psr\\Log\\' => 8,
             'Psr\\Http\\Message\\' => 17,
             'Picqer\\Barcode\\' => 15,
+            'PhpOffice\\WMF\\' => 14,
             'PhpOffice\\PhpSpreadsheet\\' => 25,
             'PHPMailer\\PHPMailer\\' => 20,
         ),
@@ -104,6 +105,10 @@ class ComposerStaticInitc9c4554746f9331a3d1f3f9923e91a0d
         'Picqer\\Barcode\\' => 
         array (
             0 => __DIR__ . '/..' . '/picqer/php-barcode-generator/src',
+        ),
+        'PhpOffice\\WMF\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF',
         ),
         'PhpOffice\\PhpSpreadsheet\\' => 
         array (

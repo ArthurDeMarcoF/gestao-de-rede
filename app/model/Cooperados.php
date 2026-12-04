@@ -37,8 +37,13 @@ class Cooperados extends TRecord
         parent::addAttribute('flg_recolhe_inss');
         parent::addAttribute('path_foto');
         parent::addAttribute('contabilidade');
+        parent::addAttribute('flg_obrigatorio_nf');
         parent::addAttribute('flg_envio_dados');
+        parent::addAttribute('cnpj_tecnico');
         parent::addAttribute('dt_desfiliacao');
+        parent::addAttribute('flg_cooperado_pj');
+        parent::addAttribute('cnpj_cooperado');
+        parent::addAttribute('data_cooperacao_pj');
             
     }
 
@@ -131,6 +136,15 @@ class Cooperados extends TRecord
         $criteria = new TCriteria;
         $criteria->add(new TFilter('cooperados_id', '=', $this->id));
         return Beneficios::getObjects( $criteria );
+    }
+    /**
+     * Method getNfCooperadoss
+     */
+    public function getNfCooperadoss()
+    {
+        $criteria = new TCriteria;
+        $criteria->add(new TFilter('cooperados_id', '=', $this->id));
+        return NfCooperados::getObjects( $criteria );
     }
     /**
      * Method getCooperadosSecretarias
@@ -668,6 +682,110 @@ class Cooperados extends TRecord
         }
     
         $values = Beneficios::where('cooperados_id', '=', $this->id)->getIndexedArray('cooperados_id','{cooperados->nome}');
+        return implode(', ', $values);
+    }
+
+    public function set_nf_cooperados_nf_competencias_to_string($nf_cooperados_nf_competencias_to_string)
+    {
+        if(is_array($nf_cooperados_nf_competencias_to_string))
+        {
+            $values = NfCompetencias::where('id', 'in', $nf_cooperados_nf_competencias_to_string)->getIndexedArray('id', 'id');
+            $this->nf_cooperados_nf_competencias_to_string = implode(', ', $values);
+        }
+        else
+        {
+            $this->nf_cooperados_nf_competencias_to_string = $nf_cooperados_nf_competencias_to_string;
+        }
+
+        $this->vdata['nf_cooperados_nf_competencias_to_string'] = $this->nf_cooperados_nf_competencias_to_string;
+    }
+
+    public function get_nf_cooperados_nf_competencias_to_string()
+    {
+        if(!empty($this->nf_cooperados_nf_competencias_to_string))
+        {
+            return $this->nf_cooperados_nf_competencias_to_string;
+        }
+    
+        $values = NfCooperados::where('cooperados_id', '=', $this->id)->getIndexedArray('nf_competencias_id','{nf_competencias->id}');
+        return implode(', ', $values);
+    }
+
+    public function set_nf_cooperados_nf_cooperados_status_to_string($nf_cooperados_nf_cooperados_status_to_string)
+    {
+        if(is_array($nf_cooperados_nf_cooperados_status_to_string))
+        {
+            $values = NfCooperadosStatus::where('id', 'in', $nf_cooperados_nf_cooperados_status_to_string)->getIndexedArray('id', 'id');
+            $this->nf_cooperados_nf_cooperados_status_to_string = implode(', ', $values);
+        }
+        else
+        {
+            $this->nf_cooperados_nf_cooperados_status_to_string = $nf_cooperados_nf_cooperados_status_to_string;
+        }
+
+        $this->vdata['nf_cooperados_nf_cooperados_status_to_string'] = $this->nf_cooperados_nf_cooperados_status_to_string;
+    }
+
+    public function get_nf_cooperados_nf_cooperados_status_to_string()
+    {
+        if(!empty($this->nf_cooperados_nf_cooperados_status_to_string))
+        {
+            return $this->nf_cooperados_nf_cooperados_status_to_string;
+        }
+    
+        $values = NfCooperados::where('cooperados_id', '=', $this->id)->getIndexedArray('nf_cooperados_status_id','{nf_cooperados_status->id}');
+        return implode(', ', $values);
+    }
+
+    public function set_nf_cooperados_cooperados_to_string($nf_cooperados_cooperados_to_string)
+    {
+        if(is_array($nf_cooperados_cooperados_to_string))
+        {
+            $values = Cooperados::where('id', 'in', $nf_cooperados_cooperados_to_string)->getIndexedArray('nome', 'nome');
+            $this->nf_cooperados_cooperados_to_string = implode(', ', $values);
+        }
+        else
+        {
+            $this->nf_cooperados_cooperados_to_string = $nf_cooperados_cooperados_to_string;
+        }
+
+        $this->vdata['nf_cooperados_cooperados_to_string'] = $this->nf_cooperados_cooperados_to_string;
+    }
+
+    public function get_nf_cooperados_cooperados_to_string()
+    {
+        if(!empty($this->nf_cooperados_cooperados_to_string))
+        {
+            return $this->nf_cooperados_cooperados_to_string;
+        }
+    
+        $values = NfCooperados::where('cooperados_id', '=', $this->id)->getIndexedArray('cooperados_id','{cooperados->nome}');
+        return implode(', ', $values);
+    }
+
+    public function set_nf_cooperados_system_users_to_string($nf_cooperados_system_users_to_string)
+    {
+        if(is_array($nf_cooperados_system_users_to_string))
+        {
+            $values = SystemUsers::where('id', 'in', $nf_cooperados_system_users_to_string)->getIndexedArray('name', 'name');
+            $this->nf_cooperados_system_users_to_string = implode(', ', $values);
+        }
+        else
+        {
+            $this->nf_cooperados_system_users_to_string = $nf_cooperados_system_users_to_string;
+        }
+
+        $this->vdata['nf_cooperados_system_users_to_string'] = $this->nf_cooperados_system_users_to_string;
+    }
+
+    public function get_nf_cooperados_system_users_to_string()
+    {
+        if(!empty($this->nf_cooperados_system_users_to_string))
+        {
+            return $this->nf_cooperados_system_users_to_string;
+        }
+    
+        $values = NfCooperados::where('cooperados_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
         return implode(', ', $values);
     }
 

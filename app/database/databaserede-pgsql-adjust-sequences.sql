@@ -61,6 +61,13 @@ SELECT setval('medicos_pf_documentacoes_padrao_id_seq', coalesce(max(id),0) + 1,
 SELECT setval('medicos_pf_enderecos_id_seq', coalesce(max(id),0) + 1, false) FROM medicos_pf_enderecos;
 SELECT setval('medicos_pf_especialidades_id_seq', coalesce(max(id),0) + 1, false) FROM medicos_pf_especialidades;
 SELECT setval('medicos_pf_movimentacoes_id_seq', coalesce(max(id),0) + 1, false) FROM medicos_pf_movimentacoes;
+SELECT setval('nf_competencias_id_seq', coalesce(max(id),0) + 1, false) FROM nf_competencias;
+SELECT setval('nf_competencias_status_id_seq', coalesce(max(id),0) + 1, false) FROM nf_competencias_status;
+SELECT setval('nf_cooperados_id_seq', coalesce(max(id),0) + 1, false) FROM nf_cooperados;
+SELECT setval('nf_cooperados_status_id_seq', coalesce(max(id),0) + 1, false) FROM nf_cooperados_status;
+SELECT setval('nf_historico_id_seq', coalesce(max(id),0) + 1, false) FROM nf_historico;
+SELECT setval('nf_notas_id_seq', coalesce(max(id),0) + 1, false) FROM nf_notas;
+SELECT setval('nf_notas_status_id_seq', coalesce(max(id),0) + 1, false) FROM nf_notas_status;
 SELECT setval('parametro_id_seq', coalesce(max(id),0) + 1, false) FROM parametro;
 SELECT setval('relatorio_id_seq', coalesce(max(id),0) + 1, false) FROM relatorio;
 SELECT setval('relatorio_banda_id_seq', coalesce(max(id),0) + 1, false) FROM relatorio_banda;

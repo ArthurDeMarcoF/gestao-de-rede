@@ -14,7 +14,7 @@
     "pablodalloglio/phprtflite": "dev-master",
     "madbuild3r/pquery": "dev-master",
     "mpdf/mpdf": "^8.3",
-    "phpoffice/phpspreadsheet": "^5.10"
+    "phpoffice/phpspreadsheet": "^5.12"
   },
   "config": {
     "preferred-install": {

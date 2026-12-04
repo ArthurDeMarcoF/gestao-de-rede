@@ -157,6 +157,14 @@
         <icon>far:circle fa-fw </icon>
         <action>CooperadosReport#method=onShow</action>
       </menuitem>
+      <menuitem label="Cooperados Relatórios">
+        <icon>fas:file-alt fa-fw </icon>
+        <action>CooperadosRelatorios#method=onShow</action>
+      </menuitem>
+      <menuitem label="Credenciados Relatórios">
+        <icon>fas:file-alt fa-fw </icon>
+        <action>CredenciadosRelatorios#method=onShow</action>
+      </menuitem>
       <menuitem label="Capital social">
         <icon>fas:dollar-sign fa-fw </icon>
         <menu>

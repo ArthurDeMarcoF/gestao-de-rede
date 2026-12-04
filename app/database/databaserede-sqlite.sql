@@ -238,8 +238,13 @@ CREATE TABLE cooperados(
       flg_recolhe_inss char  (1)   NOT NULL    DEFAULT 'N', 
       path_foto text   , 
       contabilidade varchar  (150)   , 
+      flg_obrigatorio_nf char  (1)     DEFAULT 'N', 
       flg_envio_dados char  (1)   , 
+      cnpj_tecnico varchar  (18)   , 
       dt_desfiliacao date   , 
+      flg_cooperado_pj char  (1)     DEFAULT 'N', 
+      cnpj_cooperado varchar  (18)   , 
+      data_cooperacao_pj date   , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE cooperados_beneficiarios( 
@@ -828,6 +833,102 @@ CREATE TABLE medicos_pf_movimentacoes(
  PRIMARY KEY (id),
 FOREIGN KEY(medicos_pf_id) REFERENCES medicos_pf(id)) ; 
 
+CREATE TABLE nf_competencias( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nf_competencias_status_id int   NOT NULL    DEFAULT 1, 
+      competencia date   NOT NULL  , 
+      data_limite date   NOT NULL  , 
+      data_encerramento datetime   , 
+      observacao text   , 
+      system_users_id int   NOT NULL  , 
+ PRIMARY KEY (id),
+FOREIGN KEY(nf_competencias_status_id) REFERENCES nf_competencias_status(id),
+FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+
+CREATE TABLE nf_competencias_status( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nome varchar  (50)   NOT NULL  , 
+      cor varchar  (7)   NOT NULL  , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_cooperados( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nf_competencias_id int   NOT NULL  , 
+      nf_cooperados_status_id int   NOT NULL    DEFAULT 1, 
+      cooperados_id int   NOT NULL  , 
+      data_entrega datetime   , 
+      data_conclusao datetime   , 
+      system_users_id int   , 
+      observacao text   , 
+ PRIMARY KEY (id),
+FOREIGN KEY(nf_competencias_id) REFERENCES nf_competencias(id),
+FOREIGN KEY(nf_cooperados_status_id) REFERENCES nf_cooperados_status(id),
+FOREIGN KEY(cooperados_id) REFERENCES cooperados(id),
+FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+
+CREATE TABLE nf_cooperados_status( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nome varchar  (50)   NOT NULL  , 
+      cor varchar  (7)   NOT NULL  , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_historico( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nf_competencias_id int   NOT NULL  , 
+      nf_cooperados_id int     DEFAULT NULL, 
+      nf_notas_id int     DEFAULT NULL, 
+      system_users_id int   , 
+      acao varchar  (50)   NOT NULL  , 
+      origem varchar  (20)   NOT NULL  , 
+      descricao text   NOT NULL  , 
+ PRIMARY KEY (id),
+FOREIGN KEY(nf_competencias_id) REFERENCES nf_competencias(id),
+FOREIGN KEY(nf_cooperados_id) REFERENCES nf_cooperados(id),
+FOREIGN KEY(nf_notas_id) REFERENCES nf_notas(id),
+FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+
+CREATE TABLE nf_notas( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nf_cooperados_id int   NOT NULL  , 
+      nf_notas_status_id int   NOT NULL    DEFAULT 1, 
+      nf_nota_substituida_id int   , 
+      uuid_portal char  (36)   NOT NULL  , 
+      protocolo_portal varchar  (50)   NOT NULL  , 
+      numero_nf varchar  (60)   NOT NULL  , 
+      path_arquivo varchar  (500)   NOT NULL  , 
+      hash_sha256 char  (64)   NOT NULL  , 
+      tamanho_bytes bigint   NOT NULL  , 
+      data_envio datetime   NOT NULL  , 
+      data_recebimento datetime   NOT NULL  , 
+      data_confirmacao_portal datetime   , 
+      data_validacao datetime   , 
+      observacao text   , 
+      system_users_id int   , 
+ PRIMARY KEY (id),
+FOREIGN KEY(nf_cooperados_id) REFERENCES nf_cooperados(id),
+FOREIGN KEY(nf_notas_status_id) REFERENCES nf_notas_status(id),
+FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+
+CREATE TABLE nf_notas_status( 
+      id  INTEGER    NOT NULL  , 
+      data_criacao datetime   NOT NULL  , 
+      data_alteracao datetime   , 
+      nome varchar  (50)   NOT NULL  , 
+      cor varchar  (7)   NOT NULL  , 
+ PRIMARY KEY (id)) ; 
+
 CREATE TABLE parametro( 
       id  INTEGER    NOT NULL  , 
       data_criacao datetime   NOT NULL  , 
@@ -894,6 +995,81 @@ CREATE TABLE rel_imagem(
       img text   , 
  PRIMARY KEY (id)) ; 
 
+CREATE TABLE system_group( 
+      id int   NOT NULL  , 
+      name text   NOT NULL  , 
+      uuid varchar  (36)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_group_program( 
+      id int   NOT NULL  , 
+      system_group_id int   NOT NULL  , 
+      system_program_id int   NOT NULL  , 
+      actions text   , 
+ PRIMARY KEY (id),
+FOREIGN KEY(system_program_id) REFERENCES system_program(id),
+FOREIGN KEY(system_group_id) REFERENCES system_group(id)) ; 
+
+CREATE TABLE system_preference( 
+      id varchar  (255)   NOT NULL  , 
+      preference text   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_program( 
+      id int   NOT NULL  , 
+      name text   NOT NULL  , 
+      controller text   NOT NULL  , 
+      actions text   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_unit( 
+      id int   NOT NULL  , 
+      name text   NOT NULL  , 
+      connection_name text   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_user_group( 
+      id int   NOT NULL  , 
+      system_user_id int   NOT NULL  , 
+      system_group_id int   NOT NULL  , 
+ PRIMARY KEY (id),
+FOREIGN KEY(system_group_id) REFERENCES system_group(id),
+FOREIGN KEY(system_user_id) REFERENCES system_users(id)) ; 
+
+CREATE TABLE system_user_program( 
+      id int   NOT NULL  , 
+      system_user_id int   NOT NULL  , 
+      system_program_id int   NOT NULL  , 
+ PRIMARY KEY (id),
+FOREIGN KEY(system_program_id) REFERENCES system_program(id),
+FOREIGN KEY(system_user_id) REFERENCES system_users(id)) ; 
+
+CREATE TABLE system_users( 
+      id int   NOT NULL  , 
+      name text   NOT NULL  , 
+      login text   NOT NULL  , 
+      password text   NOT NULL  , 
+      email text   , 
+      frontpage_id int   , 
+      system_unit_id int   , 
+      active char  (1)   , 
+      accepted_term_policy_at text   , 
+      accepted_term_policy char  (1)   , 
+      two_factor_enabled char  (1)     DEFAULT 'N', 
+      two_factor_type varchar  (100)   , 
+      two_factor_secret varchar  (255)   , 
+ PRIMARY KEY (id),
+FOREIGN KEY(system_unit_id) REFERENCES system_unit(id),
+FOREIGN KEY(frontpage_id) REFERENCES system_program(id)) ; 
+
+CREATE TABLE system_user_unit( 
+      id int   NOT NULL  , 
+      system_user_id int   NOT NULL  , 
+      system_unit_id int   NOT NULL  , 
+ PRIMARY KEY (id),
+FOREIGN KEY(system_user_id) REFERENCES system_users(id),
+FOREIGN KEY(system_unit_id) REFERENCES system_unit(id)) ; 
+
 CREATE TABLE templates_email( 
       id  INTEGER    NOT NULL  , 
       data_criacao datetime   NOT NULL  , 
@@ -938,6 +1114,9 @@ CREATE TABLE tipos_enderecos(
  CREATE UNIQUE INDEX unique_idx_credenciados_cnpj ON credenciados(cnpj);
  CREATE UNIQUE INDEX unique_idx_dominio_codigo ON dominio(codigo);
  CREATE UNIQUE INDEX unique_idx_label_email_label ON label_email(label);
+ CREATE UNIQUE INDEX unique_idx_nf_competencias_competencia ON nf_competencias(competencia);
+ CREATE UNIQUE INDEX unique_idx_nf_notas_uuid_portal ON nf_notas(uuid_portal);
+ CREATE UNIQUE INDEX unique_idx_nf_notas_protocolo_portal ON nf_notas(protocolo_portal);
  CREATE UNIQUE INDEX unique_idx_parametro_codigo ON parametro(codigo);
  CREATE UNIQUE INDEX unique_idx_templates_email_codigo ON templates_email(codigo);
  

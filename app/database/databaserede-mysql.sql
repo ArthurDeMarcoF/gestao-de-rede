@@ -217,8 +217,13 @@ CREATE TABLE cooperados(
       `flg_recolhe_inss` char  (1)   NOT NULL    DEFAULT 'N', 
       `path_foto` text   , 
       `contabilidade` varchar  (150)   , 
+      `flg_obrigatorio_nf` char  (1)     DEFAULT 'N', 
       `flg_envio_dados` char  (1)   , 
+      `cnpj_tecnico` varchar  (18)   , 
       `dt_desfiliacao` date   , 
+      `flg_cooperado_pj` char  (1)     DEFAULT 'N', 
+      `cnpj_cooperado` varchar  (18)   , 
+      `data_cooperacao_pj` date   , 
  PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
 
 CREATE TABLE cooperados_beneficiarios( 
@@ -747,6 +752,89 @@ CREATE TABLE medicos_pf_movimentacoes(
       `assunto` varchar  (50)   NOT NULL  , 
  PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
 
+CREATE TABLE nf_competencias( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nf_competencias_status_id` int   NOT NULL    DEFAULT 1, 
+      `competencia` date   NOT NULL  , 
+      `data_limite` date   NOT NULL  , 
+      `data_encerramento` datetime     DEFAULT NULL, 
+      `observacao` text   , 
+      `system_users_id` int   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE nf_competencias_status( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nome` varchar  (50)   NOT NULL  , 
+      `cor` varchar  (7)   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE nf_cooperados( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nf_competencias_id` int   NOT NULL  , 
+      `nf_cooperados_status_id` int   NOT NULL    DEFAULT 1, 
+      `cooperados_id` int   NOT NULL  , 
+      `data_entrega` datetime     DEFAULT NULL, 
+      `data_conclusao` datetime     DEFAULT NULL, 
+      `system_users_id` int   , 
+      `observacao` text   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE nf_cooperados_status( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nome` varchar  (50)   NOT NULL  , 
+      `cor` varchar  (7)   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE nf_historico( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nf_competencias_id` int   NOT NULL  , 
+      `nf_cooperados_id` int     DEFAULT NULL, 
+      `nf_notas_id` int     DEFAULT NULL, 
+      `system_users_id` int   , 
+      `acao` varchar  (50)   NOT NULL  , 
+      `origem` varchar  (20)   NOT NULL  , 
+      `descricao` text   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE nf_notas( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nf_cooperados_id` int   NOT NULL  , 
+      `nf_notas_status_id` int   NOT NULL    DEFAULT 1, 
+      `nf_nota_substituida_id` int   , 
+      `uuid_portal` char  (36)   NOT NULL  , 
+      `protocolo_portal` varchar  (50)   NOT NULL  , 
+      `numero_nf` varchar  (60)   NOT NULL  , 
+      `path_arquivo` varchar  (500)   NOT NULL  , 
+      `hash_sha256` char  (64)   NOT NULL  , 
+      `tamanho_bytes` bigint   NOT NULL  , 
+      `data_envio` datetime   NOT NULL  , 
+      `data_recebimento` datetime   NOT NULL    DEFAULT CURRENT_TIMESTAMP, 
+      `data_confirmacao_portal` datetime     DEFAULT NULL, 
+      `data_validacao` datetime     DEFAULT NULL, 
+      `observacao` text   , 
+      `system_users_id` int   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE nf_notas_status( 
+      `id`  INT  AUTO_INCREMENT    NOT NULL  , 
+      `data_criacao` datetime   NOT NULL  , 
+      `data_alteracao` datetime   , 
+      `nome` varchar  (50)   NOT NULL  , 
+      `cor` varchar  (7)   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
 CREATE TABLE parametro( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
       `data_criacao` datetime   NOT NULL    DEFAULT current_timestamp, 
@@ -811,6 +899,71 @@ CREATE TABLE rel_imagem(
       `img` text   , 
  PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
 
+CREATE TABLE system_group( 
+      `id` int   NOT NULL  , 
+      `name` text   NOT NULL  , 
+      `uuid` varchar  (36)   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_group_program( 
+      `id` int   NOT NULL  , 
+      `system_group_id` int   NOT NULL  , 
+      `system_program_id` int   NOT NULL  , 
+      `actions` text   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_preference( 
+      `id` varchar  (255)   NOT NULL  , 
+      `preference` text   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_program( 
+      `id` int   NOT NULL  , 
+      `name` text   NOT NULL  , 
+      `controller` text   NOT NULL  , 
+      `actions` text   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_unit( 
+      `id` int   NOT NULL  , 
+      `name` text   NOT NULL  , 
+      `connection_name` text   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_user_group( 
+      `id` int   NOT NULL  , 
+      `system_user_id` int   NOT NULL  , 
+      `system_group_id` int   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_user_program( 
+      `id` int   NOT NULL  , 
+      `system_user_id` int   NOT NULL  , 
+      `system_program_id` int   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_users( 
+      `id` int   NOT NULL  , 
+      `name` text   NOT NULL  , 
+      `login` text   NOT NULL  , 
+      `password` text   NOT NULL  , 
+      `email` text   , 
+      `frontpage_id` int   , 
+      `system_unit_id` int   , 
+      `active` char  (1)   , 
+      `accepted_term_policy_at` text   , 
+      `accepted_term_policy` char  (1)   , 
+      `two_factor_enabled` char  (1)     DEFAULT 'N', 
+      `two_factor_type` varchar  (100)   , 
+      `two_factor_secret` varchar  (255)   , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
+CREATE TABLE system_user_unit( 
+      `id` int   NOT NULL  , 
+      `system_user_id` int   NOT NULL  , 
+      `system_unit_id` int   NOT NULL  , 
+ PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
+
 CREATE TABLE templates_email( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
       `data_criacao` datetime   NOT NULL    DEFAULT current_timestamp, 
@@ -854,6 +1007,9 @@ CREATE TABLE tipos_enderecos(
  ALTER TABLE credenciados ADD UNIQUE (cnpj);
  ALTER TABLE dominio ADD UNIQUE (codigo);
  ALTER TABLE label_email ADD UNIQUE (label);
+ ALTER TABLE nf_competencias ADD UNIQUE (competencia);
+ ALTER TABLE nf_notas ADD UNIQUE (uuid_portal);
+ ALTER TABLE nf_notas ADD UNIQUE (protocolo_portal);
  ALTER TABLE parametro ADD UNIQUE (codigo);
  ALTER TABLE templates_email ADD UNIQUE (codigo);
   
@@ -936,8 +1092,31 @@ ALTER TABLE medicos_pf_enderecos ADD CONSTRAINT fk_medicos_pf_enderecos_3 FOREIG
 ALTER TABLE medicos_pf_especialidades ADD CONSTRAINT fk_medicos_pf_especialidades_1 FOREIGN KEY (especialidades_id) references especialidades(id); 
 ALTER TABLE medicos_pf_especialidades ADD CONSTRAINT fk_medicos_pf_especialidades_2 FOREIGN KEY (medicos_pf_id) references medicos_pf(id); 
 ALTER TABLE medicos_pf_movimentacoes ADD CONSTRAINT fk_medicos_pf_movimentacoes_1 FOREIGN KEY (medicos_pf_id) references medicos_pf(id); 
+ALTER TABLE nf_competencias ADD CONSTRAINT fk_nf_competencias_1 FOREIGN KEY (nf_competencias_status_id) references nf_competencias_status(id); 
+ALTER TABLE nf_competencias ADD CONSTRAINT fk_nf_competencias_2 FOREIGN KEY (system_users_id) references system_users(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_1 FOREIGN KEY (nf_competencias_id) references nf_competencias(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_2 FOREIGN KEY (nf_cooperados_status_id) references nf_cooperados_status(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_3 FOREIGN KEY (cooperados_id) references cooperados(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_4 FOREIGN KEY (system_users_id) references system_users(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_1 FOREIGN KEY (nf_competencias_id) references nf_competencias(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_2 FOREIGN KEY (nf_cooperados_id) references nf_cooperados(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_3 FOREIGN KEY (nf_notas_id) references nf_notas(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_4 FOREIGN KEY (system_users_id) references system_users(id); 
+ALTER TABLE nf_notas ADD CONSTRAINT fk_nf_notas_1 FOREIGN KEY (nf_cooperados_id) references nf_cooperados(id); 
+ALTER TABLE nf_notas ADD CONSTRAINT fk_nf_notas_2 FOREIGN KEY (nf_notas_status_id) references nf_notas_status(id); 
+ALTER TABLE nf_notas ADD CONSTRAINT fk_nf_notas_3 FOREIGN KEY (system_users_id) references system_users(id); 
 ALTER TABLE parametro ADD CONSTRAINT fk_parametro_1 FOREIGN KEY (dominio_id) references dominio(id); 
 ALTER TABLE relatorio_parametro ADD CONSTRAINT fk_relatorio_parametro_1 FOREIGN KEY (relatorio_id) references relatorio(id); 
+ALTER TABLE system_group_program ADD CONSTRAINT fk_system_group_program_1 FOREIGN KEY (system_program_id) references system_program(id); 
+ALTER TABLE system_group_program ADD CONSTRAINT fk_system_group_program_2 FOREIGN KEY (system_group_id) references system_group(id); 
+ALTER TABLE system_user_group ADD CONSTRAINT fk_system_user_group_1 FOREIGN KEY (system_group_id) references system_group(id); 
+ALTER TABLE system_user_group ADD CONSTRAINT fk_system_user_group_2 FOREIGN KEY (system_user_id) references system_users(id); 
+ALTER TABLE system_user_program ADD CONSTRAINT fk_system_user_program_1 FOREIGN KEY (system_program_id) references system_program(id); 
+ALTER TABLE system_user_program ADD CONSTRAINT fk_system_user_program_2 FOREIGN KEY (system_user_id) references system_users(id); 
+ALTER TABLE system_users ADD CONSTRAINT fk_system_user_1 FOREIGN KEY (system_unit_id) references system_unit(id); 
+ALTER TABLE system_users ADD CONSTRAINT fk_system_user_2 FOREIGN KEY (frontpage_id) references system_program(id); 
+ALTER TABLE system_user_unit ADD CONSTRAINT fk_system_user_unit_1 FOREIGN KEY (system_user_id) references system_users(id); 
+ALTER TABLE system_user_unit ADD CONSTRAINT fk_system_user_unit_2 FOREIGN KEY (system_unit_id) references system_unit(id); 
 ALTER TABLE templates_email ADD CONSTRAINT fk_templates_email_1 FOREIGN KEY (expr_assunto_id) references expressao(id); 
 
  CREATE VIEW v_aniversariantes AS SELECT c.nome            nome,

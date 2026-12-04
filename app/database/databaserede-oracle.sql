@@ -217,8 +217,13 @@ CREATE TABLE cooperados(
       flg_recolhe_inss char  (1)    DEFAULT 'N'  NOT NULL , 
       path_foto varchar(3000)   , 
       contabilidade varchar  (150)   , 
+      flg_obrigatorio_nf char  (1)    DEFAULT 'N' , 
       flg_envio_dados char  (1)   , 
+      cnpj_tecnico varchar  (18)   , 
       dt_desfiliacao date   , 
+      flg_cooperado_pj char  (1)    DEFAULT 'N' , 
+      cnpj_cooperado varchar  (18)   , 
+      data_cooperacao_pj date   , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE cooperados_beneficiarios( 
@@ -747,6 +752,89 @@ CREATE TABLE medicos_pf_movimentacoes(
       assunto varchar  (50)    NOT NULL , 
  PRIMARY KEY (id)) ; 
 
+CREATE TABLE nf_competencias( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nf_competencias_status_id number(10)    DEFAULT 1  NOT NULL , 
+      competencia date    NOT NULL , 
+      data_limite date    NOT NULL , 
+      data_encerramento timestamp(0)    DEFAULT NULL , 
+      observacao varchar(3000)   , 
+      system_users_id number(10)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_competencias_status( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nome varchar  (50)    NOT NULL , 
+      cor varchar  (7)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_cooperados( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nf_competencias_id number(10)    NOT NULL , 
+      nf_cooperados_status_id number(10)    DEFAULT 1  NOT NULL , 
+      cooperados_id number(10)    NOT NULL , 
+      data_entrega timestamp(0)    DEFAULT NULL , 
+      data_conclusao timestamp(0)    DEFAULT NULL , 
+      system_users_id number(10)   , 
+      observacao varchar(3000)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_cooperados_status( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nome varchar  (50)    NOT NULL , 
+      cor varchar  (7)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_historico( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nf_competencias_id number(10)    NOT NULL , 
+      nf_cooperados_id number(10)    DEFAULT NULL , 
+      nf_notas_id number(10)    DEFAULT NULL , 
+      system_users_id number(10)   , 
+      acao varchar  (50)    NOT NULL , 
+      origem varchar  (20)    NOT NULL , 
+      descricao varchar(3000)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_notas( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nf_cooperados_id number(10)    NOT NULL , 
+      nf_notas_status_id number(10)    DEFAULT 1  NOT NULL , 
+      nf_nota_substituida_id number(10)   , 
+      uuid_portal char  (36)    NOT NULL , 
+      protocolo_portal varchar  (50)    NOT NULL , 
+      numero_nf varchar  (60)    NOT NULL , 
+      path_arquivo varchar  (500)    NOT NULL , 
+      hash_sha256 char  (64)    NOT NULL , 
+      tamanho_bytes bigint    NOT NULL , 
+      data_envio timestamp(0)    NOT NULL , 
+      data_recebimento timestamp(0)    DEFAULT CURRENT_TIMESTAMP  NOT NULL , 
+      data_confirmacao_portal timestamp(0)    DEFAULT NULL , 
+      data_validacao timestamp(0)    DEFAULT NULL , 
+      observacao varchar(3000)   , 
+      system_users_id number(10)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE nf_notas_status( 
+      id number(10)    NOT NULL , 
+      data_criacao timestamp(0)    NOT NULL , 
+      data_alteracao timestamp(0)   , 
+      nome varchar  (50)    NOT NULL , 
+      cor varchar  (7)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
 CREATE TABLE parametro( 
       id number(10)    NOT NULL , 
       data_criacao timestamp(0)    DEFAULT current_timestamp  NOT NULL , 
@@ -811,6 +899,71 @@ CREATE TABLE rel_imagem(
       img varchar(3000)   , 
  PRIMARY KEY (id)) ; 
 
+CREATE TABLE system_group( 
+      id number(10)    NOT NULL , 
+      name varchar(3000)    NOT NULL , 
+      uuid varchar  (36)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_group_program( 
+      id number(10)    NOT NULL , 
+      system_group_id number(10)    NOT NULL , 
+      system_program_id number(10)    NOT NULL , 
+      actions varchar(3000)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_preference( 
+      id varchar  (255)    NOT NULL , 
+      preference varchar(3000)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_program( 
+      id number(10)    NOT NULL , 
+      name varchar(3000)    NOT NULL , 
+      controller varchar(3000)    NOT NULL , 
+      actions varchar(3000)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_unit( 
+      id number(10)    NOT NULL , 
+      name varchar(3000)    NOT NULL , 
+      connection_name varchar(3000)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_user_group( 
+      id number(10)    NOT NULL , 
+      system_user_id number(10)    NOT NULL , 
+      system_group_id number(10)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_user_program( 
+      id number(10)    NOT NULL , 
+      system_user_id number(10)    NOT NULL , 
+      system_program_id number(10)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_users( 
+      id number(10)    NOT NULL , 
+      name varchar(3000)    NOT NULL , 
+      login varchar(3000)    NOT NULL , 
+      password varchar(3000)    NOT NULL , 
+      email varchar(3000)   , 
+      frontpage_id number(10)   , 
+      system_unit_id number(10)   , 
+      active char  (1)   , 
+      accepted_term_policy_at varchar(3000)   , 
+      accepted_term_policy char  (1)   , 
+      two_factor_enabled char  (1)    DEFAULT 'N' , 
+      two_factor_type varchar  (100)   , 
+      two_factor_secret varchar  (255)   , 
+ PRIMARY KEY (id)) ; 
+
+CREATE TABLE system_user_unit( 
+      id number(10)    NOT NULL , 
+      system_user_id number(10)    NOT NULL , 
+      system_unit_id number(10)    NOT NULL , 
+ PRIMARY KEY (id)) ; 
+
 CREATE TABLE templates_email( 
       id number(10)    NOT NULL , 
       data_criacao timestamp(0)    DEFAULT current_timestamp  NOT NULL , 
@@ -854,6 +1007,9 @@ CREATE TABLE tipos_enderecos(
  ALTER TABLE credenciados ADD UNIQUE (cnpj);
  ALTER TABLE dominio ADD UNIQUE (codigo);
  ALTER TABLE label_email ADD UNIQUE (label);
+ ALTER TABLE nf_competencias ADD UNIQUE (competencia);
+ ALTER TABLE nf_notas ADD UNIQUE (uuid_portal);
+ ALTER TABLE nf_notas ADD UNIQUE (protocolo_portal);
  ALTER TABLE parametro ADD UNIQUE (codigo);
  ALTER TABLE templates_email ADD UNIQUE (codigo);
   
@@ -936,8 +1092,31 @@ ALTER TABLE medicos_pf_enderecos ADD CONSTRAINT fk_medicos_pf_enderecos_3 FOREIG
 ALTER TABLE medicos_pf_especialidades ADD CONSTRAINT fk_medicos_pf_especialidades_1 FOREIGN KEY (especialidades_id) references especialidades(id); 
 ALTER TABLE medicos_pf_especialidades ADD CONSTRAINT fk_medicos_pf_especialidades_2 FOREIGN KEY (medicos_pf_id) references medicos_pf(id); 
 ALTER TABLE medicos_pf_movimentacoes ADD CONSTRAINT fk_medicos_pf_movimentacoes_1 FOREIGN KEY (medicos_pf_id) references medicos_pf(id); 
+ALTER TABLE nf_competencias ADD CONSTRAINT fk_nf_competencias_1 FOREIGN KEY (nf_competencias_status_id) references nf_competencias_status(id); 
+ALTER TABLE nf_competencias ADD CONSTRAINT fk_nf_competencias_2 FOREIGN KEY (system_users_id) references system_users(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_1 FOREIGN KEY (nf_competencias_id) references nf_competencias(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_2 FOREIGN KEY (nf_cooperados_status_id) references nf_cooperados_status(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_3 FOREIGN KEY (cooperados_id) references cooperados(id); 
+ALTER TABLE nf_cooperados ADD CONSTRAINT fk_nf_cooperados_4 FOREIGN KEY (system_users_id) references system_users(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_1 FOREIGN KEY (nf_competencias_id) references nf_competencias(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_2 FOREIGN KEY (nf_cooperados_id) references nf_cooperados(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_3 FOREIGN KEY (nf_notas_id) references nf_notas(id); 
+ALTER TABLE nf_historico ADD CONSTRAINT fk_nf_historico_4 FOREIGN KEY (system_users_id) references system_users(id); 
+ALTER TABLE nf_notas ADD CONSTRAINT fk_nf_notas_1 FOREIGN KEY (nf_cooperados_id) references nf_cooperados(id); 
+ALTER TABLE nf_notas ADD CONSTRAINT fk_nf_notas_2 FOREIGN KEY (nf_notas_status_id) references nf_notas_status(id); 
+ALTER TABLE nf_notas ADD CONSTRAINT fk_nf_notas_3 FOREIGN KEY (system_users_id) references system_users(id); 
 ALTER TABLE parametro ADD CONSTRAINT fk_parametro_1 FOREIGN KEY (dominio_id) references dominio(id); 
 ALTER TABLE relatorio_parametro ADD CONSTRAINT fk_relatorio_parametro_1 FOREIGN KEY (relatorio_id) references relatorio(id); 
+ALTER TABLE system_group_program ADD CONSTRAINT fk_system_group_program_1 FOREIGN KEY (system_program_id) references system_program(id); 
+ALTER TABLE system_group_program ADD CONSTRAINT fk_system_group_program_2 FOREIGN KEY (system_group_id) references system_group(id); 
+ALTER TABLE system_user_group ADD CONSTRAINT fk_system_user_group_1 FOREIGN KEY (system_group_id) references system_group(id); 
+ALTER TABLE system_user_group ADD CONSTRAINT fk_system_user_group_2 FOREIGN KEY (system_user_id) references system_users(id); 
+ALTER TABLE system_user_program ADD CONSTRAINT fk_system_user_program_1 FOREIGN KEY (system_program_id) references system_program(id); 
+ALTER TABLE system_user_program ADD CONSTRAINT fk_system_user_program_2 FOREIGN KEY (system_user_id) references system_users(id); 
+ALTER TABLE system_users ADD CONSTRAINT fk_system_user_1 FOREIGN KEY (system_unit_id) references system_unit(id); 
+ALTER TABLE system_users ADD CONSTRAINT fk_system_user_2 FOREIGN KEY (frontpage_id) references system_program(id); 
+ALTER TABLE system_user_unit ADD CONSTRAINT fk_system_user_unit_1 FOREIGN KEY (system_user_id) references system_users(id); 
+ALTER TABLE system_user_unit ADD CONSTRAINT fk_system_user_unit_2 FOREIGN KEY (system_unit_id) references system_unit(id); 
 ALTER TABLE templates_email ADD CONSTRAINT fk_templates_email_1 FOREIGN KEY (expr_assunto_id) references expressao(id); 
  CREATE SEQUENCE acordo_id_seq START WITH 1 INCREMENT BY 1; 
 
@@ -1882,6 +2061,111 @@ BEFORE INSERT ON medicos_pf_movimentacoes FOR EACH ROW
     BEGIN 
 
         SELECT medicos_pf_movimentacoes_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_competencias_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_competencias_id_seq_tr 
+
+BEFORE INSERT ON nf_competencias FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_competencias_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_competencias_status_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_competencias_status_id_seq_tr 
+
+BEFORE INSERT ON nf_competencias_status FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_competencias_status_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_cooperados_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_cooperados_id_seq_tr 
+
+BEFORE INSERT ON nf_cooperados FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_cooperados_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_cooperados_status_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_cooperados_status_id_seq_tr 
+
+BEFORE INSERT ON nf_cooperados_status FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_cooperados_status_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_historico_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_historico_id_seq_tr 
+
+BEFORE INSERT ON nf_historico FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_historico_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_notas_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_notas_id_seq_tr 
+
+BEFORE INSERT ON nf_notas FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_notas_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
+
+END;
+CREATE SEQUENCE nf_notas_status_id_seq START WITH 1 INCREMENT BY 1; 
+
+CREATE OR REPLACE TRIGGER nf_notas_status_id_seq_tr 
+
+BEFORE INSERT ON nf_notas_status FOR EACH ROW 
+
+    WHEN 
+
+        (NEW.id IS NULL) 
+
+    BEGIN 
+
+        SELECT nf_notas_status_id_seq.NEXTVAL INTO :NEW.id FROM DUAL; 
 
 END;
 CREATE SEQUENCE parametro_id_seq START WITH 1 INCREMENT BY 1; 

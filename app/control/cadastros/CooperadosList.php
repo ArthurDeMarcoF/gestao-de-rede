@@ -14,8 +14,6 @@ class CooperadosList extends TPage
     private $showMethods = ['onReload', 'onSearch', 'onRefresh', 'onClearFilters', 'onGlobalSearch'];
     private $limit = 20;
 
-    use BuilderDatagridTrait;
-
     /**
      * Class constructor
      * Creates the page, the form and the listing
@@ -183,7 +181,6 @@ class CooperadosList extends TPage
 
         // creates a Datagrid
         $this->datagrid = new TDataGrid;
-        $this->datagrid->enableUserProperties('fa fa-cog', 'btn btn-default', new TAction([$this, 'setDatagridProperties']));
         $this->datagrid->setId(__CLASS__.'_datagrid');
 
         $this->datagrid_form = new TForm('datagrid_'.self::$formName);
@@ -308,7 +305,6 @@ class CooperadosList extends TPage
 
         $this->datagrid->addAction($action_onDelete);
 
-        $this->applyDatagridProperties();
         // create the datagrid model
         $this->datagrid->createModel();
 
@@ -378,6 +374,7 @@ class CooperadosList extends TPage
         $dropdown_button_exportar->addPostAction( "CSV", new TAction(['CooperadosList', 'onExportCsv'],['static' => 1]), 'datagrid_'.self::$formName, 'fas:file-csv #00b894' );
         $dropdown_button_exportar->addPostAction( "XLS", new TAction(['CooperadosList', 'onExportXls'],['static' => 1]), 'datagrid_'.self::$formName, 'fas:file-excel #4CAF50' );
         $dropdown_button_exportar->addPostAction( "PDF", new TAction(['CooperadosList', 'onExportPdf'],['static' => 1]), 'datagrid_'.self::$formName, 'far:file-pdf #e74c3c' );
+        $dropdown_button_exportar->addPostAction( "XML", new TAction(['CooperadosList', 'onExportXml'],['static' => 1]), 'datagrid_'.self::$formName, 'far:file-code #95a5a6' );
 
         $head_left_actions->add($button_cadastrar);
         $head_left_actions->add($btnShowCurtainFilters);
@@ -453,36 +450,44 @@ class CooperadosList extends TPage
         {
             $output = 'app/output/'.uniqid().'.csv';
 
-            if ((!file_exists($output) && is_writable(dirname($output))) || is_writable($output))
+            if ( (!file_exists($output) && is_writable(dirname($output))) OR is_writable($output))
             {
-                TTransaction::open(self::$database);
+                $this->limit = 0;
+                $objects = $this->onReload();
 
-                $objects = $this->getCooperadosAtivosRelatorio();
-
-                if (!$objects)
+                if ($objects)
                 {
-                    throw new Exception('Nenhum cooperado ativo encontrado');
+                    $handler = fopen($output, 'w');
+                    TTransaction::open(self::$database);
+
+                    foreach ($objects as $object)
+                    {
+                        $row = [];
+                        foreach ($this->datagrid->getColumns() as $column)
+                        {
+                            $column_name = $column->getName();
+
+                            if (isset($object->$column_name))
+                            {
+                                $row[] = is_scalar($object->$column_name) ? $object->$column_name : '';
+                            }
+                            else if (method_exists($object, 'render'))
+                            {
+                                $column_name = (strpos((string)$column_name, '{') === FALSE) ? ( '{' . $column_name . '}') : $column_name;
+                                $row[] = $object->render($column_name);
+                            }
+                        }
+
+                        fputcsv($handler, $row);
+                    }
+
+                    fclose($handler);
+                    TTransaction::close();
                 }
-
-                $handler = fopen($output, 'w');
-
-                // BOM para acentuação no Excel
-                fwrite($handler, "\xEF\xBB\xBF");
-
-                // Cabeçalho
-                fputcsv($handler, ['Nome', 'Email'], ';');
-
-                foreach ($objects as $object)
+                else
                 {
-                    fputcsv($handler, [
-                        $object->nome,
-                        $object->email
-                    ], ';');
+                    throw new Exception(_t('No records found'));
                 }
-
-                fclose($handler);
-
-                TTransaction::close();
 
                 TPage::openFile($output);
             }
@@ -491,10 +496,9 @@ class CooperadosList extends TPage
                 throw new Exception(_t('Permission denied') . ': ' . $output);
             }
         }
-        catch (Exception $e)
+        catch (Exception $e) // in case of exception
         {
-            TTransaction::rollback();
-            new TMessage('error', $e->getMessage());
+            new TMessage('error', $e->getMessage()); // shows the exception error message
         }
     }
     public function onExportXls($param = null) 
@@ -503,62 +507,77 @@ class CooperadosList extends TPage
         {
             $output = 'app/output/'.uniqid().'.xls';
 
-            if ((!file_exists($output) && is_writable(dirname($output))) || is_writable($output))
+            if ( (!file_exists($output) && is_writable(dirname($output))) OR is_writable($output))
             {
-                TTransaction::open(self::$database);
+                $widths = [];
+                $titles = [];
 
-                $objects = $this->getCooperadosAtivosRelatorio();
-
-                if (!$objects)
+                foreach ($this->datagrid->getColumns() as $column)
                 {
-                    throw new Exception('Nenhum cooperado ativo encontrado');
+                    $titles[] = $column->getLabel();
+                    $width    = 100;
+
+                    if (is_null($column->getWidth()))
+                    {
+                        $width = 100;
+                    }
+                    else if (strpos((string)$column->getWidth(), '%') !== false)
+                    {
+                        $width = ((int) $column->getWidth()) * 5;
+                    }
+                    else if (is_numeric($column->getWidth()))
+                    {
+                        $width = $column->getWidth();
+                    }
+
+                    $widths[] = $width;
                 }
 
-                $table = new TTableWriterXLS([300, 300]);
+                $table = new \TTableWriterXLS($widths);
+                $table->addStyle('title',  'Helvetica', '10', 'B', '#ffffff', '#617FC3');
+                $table->addStyle('data',   'Helvetica', '10', '',  '#000000', '#FFFFFF', 'LR');
 
-                $table->addStyle(
-                    'title',
-                    'Helvetica',
-                    '10',
-                    'B',
-                    '#ffffff',
-                    '#617FC3'
-                );
-
-                $table->addStyle(
-                    'data',
-                    'Helvetica',
-                    '10',
-                    '',
-                    '#000000',
-                    '#FFFFFF',
-                    'LR'
-                );
-
-                // Cabeçalho
                 $table->addRow();
-                $table->addCell('Nome', 'left', 'title');
-                $table->addCell('Email', 'left', 'title');
 
-                foreach ($objects as $object)
+                foreach ($titles as $title)
                 {
-                    $table->addRow();
-
-                    $table->addCell(
-                        $object->nome ?? '',
-                        'left',
-                        'data'
-                    );
-
-                    $table->addCell(
-                        $object->email ?? '',
-                        'left',
-                        'data'
-                    );
+                    $table->addCell($title, 'center', 'title');
                 }
 
-                $table->save($output);
+                $this->limit = 0;
+                $objects = $this->onReload();
 
+                TTransaction::open(self::$database);
+                if ($objects)
+                {
+                    foreach ($objects as $object)
+                    {
+                        $table->addRow();
+                        foreach ($this->datagrid->getColumns() as $column)
+                        {
+                            $column_name = $column->getName();
+                            $value = '';
+                            if (isset($object->$column_name))
+                            {
+                                $value = is_scalar($object->$column_name) ? $object->$column_name : '';
+                            }
+                            else if (method_exists($object, 'render'))
+                            {
+                                $column_name = (strpos((string)$column_name, '{') === FALSE) ? ( '{' . $column_name . '}') : $column_name;
+                                $value = $object->render($column_name);
+                            }
+
+                            $transformer = $column->getTransformer();
+                            if ($transformer)
+                            {
+                                $value = strip_tags(call_user_func($transformer, $value, $object, null));
+                            }
+
+                            $table->addCell($value, 'center', 'data');
+                        }
+                    }
+                }
+                $table->save($output);
                 TTransaction::close();
 
                 TPage::openFile($output);
@@ -568,10 +587,9 @@ class CooperadosList extends TPage
                 throw new Exception(_t('Permission denied') . ': ' . $output);
             }
         }
-        catch (Exception $e)
+        catch (Exception $e) // in case of exception
         {
-            TTransaction::rollback();
-            new TMessage('error', $e->getMessage());
+            new TMessage('error', $e->getMessage()); // shows the exception error message
         }
     }
     public function onExportPdf($param = null) 
@@ -580,111 +598,29 @@ class CooperadosList extends TPage
         {
             $output = 'app/output/'.uniqid().'.pdf';
 
-            if ((!file_exists($output) && is_writable(dirname($output))) || is_writable($output))
+            if ( (!file_exists($output) && is_writable(dirname($output))) OR is_writable($output))
             {
-                TTransaction::open(self::$database);
+                $this->limit = 0;
+                $this->datagrid->prepareForPrinting();
+                $this->onReload();
 
-                $objects = $this->getCooperadosAtivosRelatorio();
-
-                if (!$objects)
-                {
-                    throw new Exception('Nenhum cooperado ativo encontrado');
-                }
-
-                $html = '
-                <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        font-size: 12px;
-                    }
-
-                    h2 {
-                        text-align: center;
-                        margin-bottom: 20px;
-                    }
-
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                    }
-
-                    th {
-                        background: #617FC3;
-                        color: #ffffff;
-                        padding: 8px;
-                        text-align: left;
-                        border: 1px solid #dddddd;
-                    }
-
-                    td {
-                        padding: 7px;
-                        border: 1px solid #dddddd;
-                    }
-                </style>
-
-                <h2>Cooperados Ativos</h2>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Email</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                ';
-
-                foreach ($objects as $object)
-                {
-                    $nome = htmlspecialchars(
-                        $object->nome ?? '',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    );
-
-                    $email = htmlspecialchars(
-                        $object->email ?? '',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    );
-
-                    $html .= "
-                        <tr>
-                            <td>{$nome}</td>
-                            <td>{$email}</td>
-                        </tr>
-                    ";
-                }
-
-                $html .= '
-                    </tbody>
-                </table>
-                ';
-
-                TTransaction::close();
+                $html = clone $this->datagrid;
+                $contents = file_get_contents('app/resources/styles-print.html') . $html->getContents();
 
                 $dompdf = new \Dompdf\Dompdf;
-                $dompdf->loadHtml($html);
+                $dompdf->loadHtml($contents);
                 $dompdf->setPaper('A4', 'portrait');
                 $dompdf->render();
 
-                file_put_contents(
-                    $output,
-                    $dompdf->output()
-                );
+                file_put_contents($output, $dompdf->output());
 
-                $window = TWindow::create(
-                    'Cooperados Ativos',
-                    0.8,
-                    0.8
-                );
+                $window = TWindow::create('PDF', 0.8, 0.8);
+                $object = new TElement('iframe');
+                $object->src  = $output;
+                $object->type  = 'application/pdf';
+                $object->style = "width: 100%; height:calc(100% - 10px)";
 
-                $iframe = new TElement('iframe');
-                $iframe->src = $output;
-                $iframe->type = 'application/pdf';
-                $iframe->style = 'width:100%; height:calc(100% - 10px)';
-
-                $window->add($iframe);
+                $window->add($object);
                 $window->show();
             }
             else
@@ -692,10 +628,73 @@ class CooperadosList extends TPage
                 throw new Exception(_t('Permission denied') . ': ' . $output);
             }
         }
-        catch (Exception $e)
+        catch (Exception $e) // in case of exception
         {
-            TTransaction::rollback();
-            new TMessage('error', $e->getMessage());
+            new TMessage('error', $e->getMessage()); // shows the exception error message
+        }
+    }
+    public function onExportXml($param = null) 
+    {
+        try
+        {
+            $output = 'app/output/'.uniqid().'.xml';
+
+            if ( (!file_exists($output) && is_writable(dirname($output))) OR is_writable($output))
+            {
+                $this->limit = 0;
+                $objects = $this->onReload();
+
+                if ($objects)
+                {
+                    TTransaction::open(self::$database);
+
+                    $dom = new DOMDocument('1.0', 'UTF-8');
+                    $dom->{'formatOutput'} = true;
+                    $dataset = $dom->appendChild( $dom->createElement('dataset') );
+
+                    foreach ($objects as $object)
+                    {
+                        $row = $dataset->appendChild( $dom->createElement( self::$activeRecord ) );
+
+                        foreach ($this->datagrid->getColumns() as $column)
+                        {
+                            $column_name = $column->getName();
+                            $column_name_raw = str_replace(['(','{','->', '-','>','}',')', ' '], ['','','_','','','','','_'], $column_name);
+
+                            if (isset($object->$column_name))
+                            {
+                                $value = is_scalar($object->$column_name) ? $object->$column_name : '';
+                                $row->appendChild($dom->createElement($column_name_raw, $value)); 
+                            }
+                            else if (method_exists($object, 'render'))
+                            {
+                                $column_name = (strpos((string)$column_name, '{') === FALSE) ? ( '{' . $column_name . '}') : $column_name;
+                                $value = $object->render($column_name);
+                                $row->appendChild($dom->createElement($column_name_raw, $value));
+                            }
+                        }
+                    }
+
+                    $dom->save($output);
+
+                    TTransaction::close();
+                }
+                else
+                {
+                    throw new Exception(_t('No records found'));
+                }
+
+                TPage::openFile($output);
+            }
+            else
+            {
+                throw new Exception(_t('Permission denied') . ': ' . $output);
+            }
+        }
+        catch (Exception $e) // in case of exception
+        {
+            new TMessage('error', $e->getMessage()); // shows the exception error message
+            TTransaction::rollback(); // undo all pending operations
         }
     }
     public static function onShowCurtainFilters($param = null) 
@@ -1034,28 +1033,6 @@ class CooperadosList extends TPage
         }
 
         TDataGrid::replaceRowById(__CLASS__.'_datagrid', $row->id, $row);
-    }
-
-    private function getCooperadosAtivosRelatorio()
-    {
-        $conn = TTransaction::get();
-
-        $sql = "
-            SELECT DISTINCT
-                c.nome,
-                cc.contato AS email
-            FROM cooperados c
-            INNER JOIN cooperados_contatos cc
-                ON cc.cooperados_id = c.id
-                AND cc.tipos_contatos_id = 2
-            WHERE c.ativo = 'S'
-            ORDER BY c.nome
-        ";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->execute();
-
-        return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 
 }
