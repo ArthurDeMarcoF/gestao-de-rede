@@ -217,7 +217,7 @@ CREATE TABLE cooperados(
       `flg_recolhe_inss` char  (1)   NOT NULL    DEFAULT 'N', 
       `path_foto` text   , 
       `contabilidade` varchar  (150)   , 
-      `flg_obrigatorio_nf` char  (1)     DEFAULT 'N', 
+      `flg_obrigatorio_nf` char  (1)     DEFAULT 'S', 
       `flg_envio_dados` char  (1)   , 
       `cnpj_tecnico` varchar  (18)   , 
       `dt_desfiliacao` date   , 

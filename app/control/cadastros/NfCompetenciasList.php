@@ -31,6 +31,24 @@ class NfCompetenciasList extends TPage
         'progresso' => 'Progresso de conclusão',
         'status' => 'Status',
     ];
+    private const CLASSES_CONTAGEM = [
+        NfCompetenciasService::OBRIGACAO_PENDENTE => 'nf-contagem-pendente',
+        NfCompetenciasService::OBRIGACAO_ENTREGUE => 'nf-contagem-entregue',
+        NfCompetenciasService::OBRIGACAO_CORRECAO_NECESSARIA => 'nf-contagem-correcao',
+        NfCompetenciasService::OBRIGACAO_CONCLUIDO => 'nf-contagem-concluida',
+        NfCompetenciasService::OBRIGACAO_DISPENSADO => 'nf-contagem-dispensada',
+    ];
+    private const ICONES = [
+        'calendario' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+        'aberta' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/>',
+        'encerrada' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'mais' => '<path d="M12 5v14M5 12h14"/>',
+        'seta' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+        'inicio' => '<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
+        'documento' => '<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6"/>',
+        'chevron' => '<path d="m9 18 6-6-6-6"/>',
+        'detalhes' => '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+    ];
 
     public function __construct($param = [])
     {
@@ -51,6 +69,7 @@ class NfCompetenciasList extends TPage
         $ano = (int) self::texto($param, 'ano');
         $status = self::texto($param, 'status');
         TSession::setValue(self::SESSAO, array_replace($estado, [
+            'busca' => self::texto($param, 'busca'),
             'mes' => isset(self::MESES[$mes]) ? $mes : 0,
             'ano' => max(0, $ano),
             'status' => isset(self::STATUS[$status]) ? $status : '',
@@ -84,7 +103,7 @@ class NfCompetenciasList extends TPage
         }
 
         $estado = (TSession::getValue(self::SESSAO) ?: []) + [
-            'mes' => 0, 'ano' => 0, 'status' => '', 'order' => 'competencia', 'direction' => 'desc', 'offset' => 0,
+            'busca' => '', 'mes' => 0, 'ano' => 0, 'status' => '', 'order' => 'competencia', 'direction' => 'desc', 'offset' => 0,
         ];
         $ordem = self::texto($param, 'order');
         if (isset(self::COLUNAS[$ordem]))
@@ -96,21 +115,21 @@ class NfCompetenciasList extends TPage
         $contagens = array_count_values(array_filter(array_column($competencias, 'status_codigo'), 'is_string'));
         $indicadores = new TElement('div');
         $indicadores->class = 'nf-indicadores';
-        $indicadores->add(self::indicador('Total de competências', count($competencias), 'far:calendar'));
-        $indicadores->add(self::indicador('Competências abertas', $contagens[NfCompetenciasService::COMPETENCIA_ABERTA] ?? 0, 'fas:lock-open', 'nf-indicador-abertas'));
-        $indicadores->add(self::indicador('Competências encerradas', $contagens[NfCompetenciasService::COMPETENCIA_ENCERRADA] ?? 0, 'fas:lock'));
+        $indicadores->add(self::indicador('Total de competências', count($competencias), 'calendario', 'Períodos cadastrados', 'nf-indicador-total'));
+        $indicadores->add(self::indicador('Competências abertas', $contagens[NfCompetenciasService::COMPETENCIA_ABERTA] ?? 0, 'aberta', 'Recebendo notas', 'nf-indicador-abertas'));
+        $indicadores->add(self::indicador('Competências encerradas', $contagens[NfCompetenciasService::COMPETENCIA_ENCERRADA] ?? 0, 'encerrada', 'Períodos finalizados', 'nf-indicador-encerradas'));
         $tela->add($indicadores);
 
         $anos = array_unique(array_column($competencias, 'ano'));
         rsort($anos, SORT_NUMERIC);
-        $tela->add($this->criarFiltros($anos, $estado));
 
         $linhas = [];
         foreach ($competencias as $competencia)
         {
             if (($estado['mes'] && $competencia['mes'] !== $estado['mes'])
                 || ($estado['ano'] && $competencia['ano'] !== $estado['ano'])
-                || ($estado['status'] && $competencia['status_codigo'] !== $estado['status']))
+                || ($estado['status'] && $competencia['status_codigo'] !== $estado['status'])
+                || ($estado['busca'] !== '' && !self::correspondeBusca($competencia['competencia'], $estado['busca'])))
             {
                 continue;
             }
@@ -128,62 +147,90 @@ class NfCompetenciasList extends TPage
         $pagina = 1 + intdiv(min(max(0, $offset), max(0, $total - 1)), self::PAGINA);
         $estado['offset'] = ($pagina - 1) * self::PAGINA;
         TSession::setValue(self::SESSAO, $estado);
-        $tela->add($this->criarListagem(array_slice($linhas, $estado['offset'], self::PAGINA), $total, $pagina, $estado));
+        $tela->add($this->criarListagem(array_slice($linhas, $estado['offset'], self::PAGINA), $total, count($competencias), $pagina, $anos, $estado));
+        $tela->add(TElement::tag('p', 'O progresso considera as obrigações concluídas e dispensadas.', ['class' => 'nf-nota-rodape']));
+    }
+
+    private static function correspondeBusca(string $competencia, string $busca): bool
+    {
+        return mb_stripos(self::formatarCompetencia($competencia), $busca, 0, 'UTF-8') !== false
+            || strpos($competencia, $busca) !== false;
     }
 
     private function montarCabecalho(TElement $tela): void
     {
+        $trilha = TElement::tag('nav', self::icone('inicio') . '<span>Cadastros</span>' . self::icone('chevron')
+            . '<span>Notas fiscais</span>' . self::icone('chevron') . '<span aria-current="page">Competências</span>',
+            ['class' => 'nf-trilha', 'aria-label' => 'Localização']);
+        $tela->add($trilha);
+
         $cabecalho = new TElement('header');
         $cabecalho->class = 'nf-cabecalho';
         $texto = new TElement('div');
+        $texto->add(TElement::tag('div', self::icone('documento') . 'Gestão fiscal <span aria-hidden="true"></span> Cooperados', ['class' => 'nf-modulo']));
         $titulo = new TElement('h1');
         $titulo->id = 'nf-competencias-titulo';
         $titulo->add('Competências de notas fiscais');
         $texto->add($titulo);
         $subtitulo = new TElement('p');
-        $subtitulo->add('Gerenciamento dos períodos de entrega.');
+        $subtitulo->add('Gerencie os períodos de entrega e acompanhe as obrigações mensais.');
         $texto->add($subtitulo);
         $cabecalho->add($texto);
 
         if (NfCompetenciasService::usuarioAutorizado('onAbrir'))
         {
-            $nova = new TActionLink('Nova competência', self::acaoModal('onNova'), null, null, null, 'fas:plus');
-            $nova->addStyleClass('btn nf-botao-principal');
-            $cabecalho->add($nova);
+            $cabecalho->add(self::botaoNova('Nova competência'));
         }
         $tela->add($cabecalho);
     }
 
-    private static function indicador(string $rotulo, int $total, string $icone, string $classe = ''): TElement
+    private static function botaoNova(string $texto): TActionLink
+    {
+        $link = new TActionLink(self::icone('mais') . $texto, self::acaoModal('onNova'));
+        $link->addStyleClass('nf-botao nf-botao-principal nf-botao-nova');
+        return $link;
+    }
+
+    private static function indicador(string $rotulo, int $total, string $icone, string $complemento, string $classe): TElement
     {
         $card = new TElement('div');
-        $card->class = trim('nf-indicador ' . $classe);
+        $card->class = 'nf-indicador ' . $classe;
+        $card->add(TElement::tag('span', self::icone($icone), ['class' => 'nf-indicador-icone']));
         $texto = new TElement('div');
         $texto->add(TElement::tag('span', $rotulo, ['class' => 'nf-indicador-rotulo']));
         $texto->add(TElement::tag('strong', number_format($total, 0, ',', '.')));
         $card->add($texto);
-        $imagem = new TImage($icone);
-        $imagem->{'aria-hidden'} = 'true';
-        $card->add(TElement::tag('span', $imagem, ['class' => 'nf-indicador-icone']));
+        $card->add(TElement::tag('span', $complemento, ['class' => 'nf-indicador-complemento']));
         return $card;
     }
 
-    private function criarFiltros(array $anos, array $estado): BootstrapFormBuilder
+    private function criarFiltros(array $anos, array $estado): TForm
     {
-        $form = new BootstrapFormBuilder('nf_competencias_filtros');
-        $form->setProperty('class', 'nf-filtros');
+        $form = new TForm('nf_competencias_filtros');
+        $form->class = 'nf-filtros';
+        $busca = new TEntry('busca');
+        $busca->setProperty('placeholder', 'Ex.: Dezembro');
+        $busca->setSize('100%');
         $mes = self::combo('mes', self::MESES, 'Todos os meses');
         $ano = self::combo('ano', array_combine($anos, $anos), 'Todos os anos');
         $status = self::combo('status', self::STATUS, 'Todos os status');
-        $linha = $form->addFields(
-            [new TLabel('Competência'), $mes],
-            [new TLabel('Ano'), $ano],
-            [new TLabel('Status'), $status]
-        );
-        $linha->layout = ['col-sm-4', 'col-sm-4', 'col-sm-4'];
-        $form->setData((object) ['mes' => $estado['mes'], 'ano' => $estado['ano'], 'status' => $estado['status']]);
-        $form->addAction('Filtrar', new TAction([$this, 'onFiltrar']), 'fas:filter')->addStyleClass('nf-botao-contorno');
-        $form->addActionLink('Limpar', new TAction([$this, 'onLimpar']), 'fas:times')->addStyleClass('nf-botao-neutro');
+        $filtrarAcao = new TAction([$this, 'onFiltrar']);
+        $busca->setEnterAction($filtrarAcao);
+        $filtrar = new TButton('nf_filtrar');
+        $filtrar->setAction($filtrarAcao, 'Filtrar');
+        $filtrar->setImage('fas:filter');
+        $filtrar->addStyleClass('nf-botao nf-botao-principal');
+        $form->setFields([$busca, $mes, $ano, $status, $filtrar]);
+        $form->setData((object) $estado);
+        foreach (['Pesquisar competência' => $busca, 'Mês' => $mes, 'Ano' => $ano, 'Status' => $status] as $rotulo => $campo)
+        {
+            $form->add(TElement::tag('div', [
+                TElement::tag('label', $rotulo, ['for' => $campo->getId()]), $campo,
+            ], ['class' => $campo === $busca ? 'nf-filtro nf-filtro-busca' : 'nf-filtro']));
+        }
+        $limpar = new TActionLink('Limpar', new TAction([$this, 'onLimpar']));
+        $limpar->addStyleClass('nf-botao nf-botao-neutro');
+        $form->add(TElement::tag('div', [$filtrar, $limpar], ['class' => 'nf-filtro-acoes']));
         return $form;
     }
 
@@ -194,6 +241,7 @@ class NfCompetenciasList extends TPage
             'competencia' => $competencia['competencia'],
             'data_limite' => $competencia['data_limite'],
             'total' => $competencia['totais']['total'],
+            'resolvidas' => $competencia['totais']['resolvidas'],
             'progresso' => $competencia['totais']['percentual_resolvido'],
             'status' => $competencia['status_nome'] ?? '—',
             'status_codigo' => $competencia['status_codigo'],
@@ -201,10 +249,46 @@ class NfCompetenciasList extends TPage
         ] + $competencia['totais']['por_status']);
     }
 
-    private function criarListagem(array $linhas, int $total, int $pagina, array $estado): TElement
+    private function criarListagem(array $linhas, int $total, int $totalGeral, int $pagina, array $anos, array $estado): TElement
     {
-        $painel = new TElement('div');
+        $painel = new TElement('section');
         $painel->class = 'nf-listagem';
+        $painel->{'aria-labelledby'} = 'nf-competencias-listagem-titulo';
+        $painel->add(TElement::tag('header', [
+            TElement::tag('div', [
+                TElement::tag('h2', 'Competências cadastradas', ['id' => 'nf-competencias-listagem-titulo']),
+                TElement::tag('p', 'Selecione uma competência para acompanhar as entregas.'),
+            ]),
+            TElement::tag('span', $total . ($total === 1 ? ' competência' : ' competências'), ['class' => 'nf-resultados']),
+        ], ['class' => 'nf-listagem-cabecalho']));
+        $painel->add($this->criarFiltros($anos, $estado));
+        $painel->add($total ? $this->criarTabela($linhas, $estado) : $this->estadoVazio($totalGeral > 0));
+
+        $paginacao = new TElement('footer');
+        $paginacao->class = 'nf-paginacao';
+        $paginacao->add(TElement::tag('span', count($linhas) . ' de ' . $totalGeral . ' competências · ' . self::PAGINA . ' por página'));
+        $quantidadePaginas = max(1, intdiv($total + self::PAGINA - 1, self::PAGINA));
+        if ($quantidadePaginas > 1)
+        {
+            $navegacao = new TPageNavigation;
+            $navegacao->setAction(new TAction([$this, 'onReload']));
+            $navegacao->setCount($total);
+            $navegacao->setLimit(self::PAGINA);
+            $navegacao->setProperties([
+                'order' => $estado['order'],
+                'direction' => $estado['direction'],
+                'page' => $pagina,
+                'first_page' => 1 + 10 * intdiv($pagina - 1, 10),
+            ]);
+            $paginacao->add($navegacao);
+        }
+        $paginacao->add(TElement::tag('span', "Página {$pagina} de {$quantidadePaginas}", ['class' => 'nf-pagina-atual']));
+        $painel->add($paginacao);
+        return $painel;
+    }
+
+    private function criarTabela(array $linhas, array $estado): TElement
+    {
         $rolagem = new TElement('div');
         $rolagem->class = 'nf-tabela-rolagem';
         $rolagem->{'aria-label'} = 'Listagem de competências';
@@ -216,27 +300,41 @@ class NfCompetenciasList extends TPage
         $grade->style = 'width:100%';
         $formatos = [
             'competencia' => static function ($valor, $linha) {
-                $link = new TActionLink(self::formatarCompetencia($valor), self::acaoModal('onAcompanhar', $linha->id));
+                $link = new TActionLink('', self::acaoModal('onAcompanhar', $linha->id));
                 $link->addStyleClass('nf-link-competencia');
+                $link->add(TElement::tag('span', self::icone('calendario'), ['class' => 'nf-competencia-icone']));
+                $link->add(TElement::tag('span', [
+                    TElement::tag('strong', self::formatarCompetencia($valor)),
+                    TElement::tag('small', 'Competência mensal'),
+                ]));
                 return $link;
             },
             'data_limite' => static function ($valor) {
                 return TDate::convertToMask($valor, 'yyyy-mm-dd', 'dd/mm/yyyy');
             },
-            'progresso' => static function ($valor) {
-                return self::progresso((float) $valor);
+            'progresso' => static function ($valor, $linha) {
+                return self::progresso($valor, $linha->resolvidas, $linha->{NfCompetenciasService::OBRIGACAO_DISPENSADO}, $linha->total);
             },
             'status' => static function ($valor, $linha) {
                 return self::status($valor, $linha->status_codigo);
             },
         ];
+        $titulosCurtos = [
+            'total' => 'Total',
+            'progresso' => 'Resolvidas',
+            NfCompetenciasService::OBRIGACAO_CORRECAO_NECESSARIA => 'Correções',
+        ];
         foreach (self::COLUNAS as $campo => $rotulo)
         {
-            $alinhamento = in_array($campo, ['competencia', 'data_limite', 'status'], true) ? 'left' : 'center';
-            $coluna = new TDataGridColumn($campo, $rotulo, $alinhamento);
+            $alinhamento = in_array($campo, ['competencia', 'data_limite', 'progresso', 'status'], true) ? 'left' : 'center';
+            $coluna = new TDataGridColumn($campo, $titulosCurtos[$campo] ?? $rotulo, $alinhamento);
             $coluna->setAction(new TAction([$this, 'onReload'], ['order' => $campo, 'offset' => 0]));
             $coluna->setProperty('tabindex', 0);
             $coluna->setProperty('scope', 'col');
+            if (isset($titulosCurtos[$campo]))
+            {
+                $coluna->setProperty('title', $rotulo);
+            }
             if ($campo === $estado['order'])
             {
                 $coluna->setProperty('aria-sort', $estado['direction'] === 'asc' ? 'ascending' : 'descending');
@@ -244,6 +342,15 @@ class NfCompetenciasList extends TPage
             if (isset($formatos[$campo]))
             {
                 $coluna->setTransformer($formatos[$campo]);
+            }
+            else
+            {
+                $classe = self::CLASSES_CONTAGEM[$campo] ?? '';
+                $coluna->setTransformer(static function ($valor) use ($classe) {
+                    return TElement::tag('span', number_format((int) $valor, 0, ',', '.'), [
+                        'class' => 'nf-contagem ' . $classe . ((int) $valor === 0 && $classe !== '' ? ' nf-contagem-zero' : ''),
+                    ]);
+                });
             }
             $grade->addColumn($coluna);
         }
@@ -253,15 +360,15 @@ class NfCompetenciasList extends TPage
         $acoes->setTransformer(static function ($valor, $linha) use ($podeEncerrar, $podeReabrir) {
             $grupo = new TElement('div');
             $grupo->class = 'nf-acoes';
-            $grupo->add(self::linkAcao('Acompanhar entregas', 'fas:list-ul', 'onAcompanhar', $linha->id));
-            $grupo->add(self::linkAcao('Consultar detalhes', 'far:eye', 'onDetalhes', $linha->id));
+            $grupo->add(self::linkAcao('Acompanhar entregas', 'seta', 'onAcompanhar', $linha->id));
+            $grupo->add(self::linkAcao('Consultar detalhes', 'detalhes', 'onDetalhes', $linha->id));
             if ($podeEncerrar && $linha->status_codigo === NfCompetenciasService::COMPETENCIA_ABERTA)
             {
-                $grupo->add(self::linkAcao('Encerrar competência', 'fas:lock', 'onConfirmarEncerramento', $linha->id));
+                $grupo->add(self::linkAcao('Encerrar competência', 'encerrada', 'onConfirmarEncerramento', $linha->id));
             }
             elseif ($podeReabrir && $linha->status_codigo === NfCompetenciasService::COMPETENCIA_ENCERRADA)
             {
-                $grupo->add(self::linkAcao('Reabrir competência', 'fas:lock-open', 'onReabrir', $linha->id));
+                $grupo->add(self::linkAcao('Reabrir competência', 'aberta', 'onReabrir', $linha->id));
             }
             return $grupo;
         });
@@ -273,28 +380,36 @@ class NfCompetenciasList extends TPage
             $grade->addItem($linha)->{'data-nf-competencia'} = $linha->id;
         }
         $rolagem->add($grade);
-        $painel->add($rolagem);
+        return $rolagem;
+    }
 
-        if (!$total)
+    private function estadoVazio(bool $temCompetencias): TElement
+    {
+        $vazio = new TElement('div');
+        $vazio->class = 'nf-lista-vazia';
+        $vazio->add(TElement::tag('span', self::icone('calendario'), ['class' => 'nf-vazio-icone']));
+        if ($temCompetencias)
         {
-            $painel->add(TElement::tag('p', 'Nenhuma competência encontrada.', ['class' => 'nf-lista-vazia']));
+            $vazio->add(TElement::tag('h3', 'Nenhum resultado encontrado'));
+            $vazio->add(TElement::tag('p', 'Experimente alterar os filtros da pesquisa.'));
+            $limpar = new TActionLink('Limpar filtros', new TAction([$this, 'onLimpar']));
+            $limpar->addStyleClass('nf-botao nf-botao-neutro');
+            $vazio->add($limpar);
         }
         else
         {
-            $navegacao = new TPageNavigation;
-            $navegacao->setAction(new TAction([$this, 'onReload']));
-            $navegacao->setCount($total);
-            $navegacao->setLimit(self::PAGINA);
-            $navegacao->enableCounters();
-            $navegacao->setProperties([
-                'order' => $estado['order'],
-                'direction' => $estado['direction'],
-                'page' => $pagina,
-                'first_page' => 1 + 10 * intdiv($pagina - 1, 10),
-            ]);
-            $painel->add(TElement::tag('div', $navegacao, ['class' => 'nf-paginacao']));
+            $vazio->add(TElement::tag('h3', 'Nenhuma competência cadastrada'));
+            if (NfCompetenciasService::usuarioAutorizado('onAbrir'))
+            {
+                $vazio->add(TElement::tag('p', 'Abra a primeira competência para iniciar o acompanhamento das notas fiscais.'));
+                $vazio->add(self::botaoNova('Criar primeira competência'));
+            }
+            else
+            {
+                $vazio->add(TElement::tag('p', 'As competências cadastradas aparecerão neste painel.'));
+            }
         }
-        return $painel;
+        return $vazio;
     }
 
     public static function onAcompanhar($param)
@@ -314,7 +429,7 @@ class NfCompetenciasList extends TPage
             $competencia = NfCompetenciasService::obterCompetencia((int) ($param['id'] ?? 0));
             $form = self::formModal('nf_competencias_detalhes', 'Fechar');
             $form->addContent([self::resumo($competencia)]);
-            self::mostrarModal('Detalhes da competência', $form);
+            self::mostrarModal(self::formatarCompetencia($competencia['competencia']), $form);
         }
         catch (Throwable $erro)
         {
@@ -329,20 +444,19 @@ class NfCompetenciasList extends TPage
             self::exigirPermissao('onAbrir');
             $previa = NfCompetenciasService::previaAbertura();
             $form = self::formModal(self::FORM_ABERTURA);
-            $mes = self::combo('mes', self::MESES, 'Selecione');
-            $mes->setValue(date('n'));
-            $ano = new TEntry('ano');
-            $ano->setMaxLength(4);
-            $ano->setProperty('inputmode', 'numeric');
-            $ano->setValue(date('Y'));
-            $ano->setSize('100%');
-            $limite = new TDate('data_limite');
-            $limite->setMask('dd/mm/yyyy');
+            $competencia = new TEntry('competencia');
+            $competencia->setProperty('type', 'month');
+            $competencia->setProperty('placeholder', 'AAAA-MM');
+            $competencia->setValue(date('Y-m'));
+            $competencia->setSize('100%');
+            $limite = new TEntry('data_limite');
+            $limite->setProperty('type', 'date');
             $limite->setSize('100%');
             $observacao = self::area('observacao');
-            $linha = $form->addFields([new TLabel('Mês'), $mes], [new TLabel('Ano'), $ano], [new TLabel('Data limite'), $limite]);
-            $linha->layout = ['col-sm-5', 'col-sm-3', 'col-sm-4'];
-            $form->addFields([new TLabel('Observação (opcional)'), $observacao]);
+            $observacao->setProperty('placeholder', 'Inclua orientações sobre o período, se necessário.');
+            self::campoModal($form, 'Competência', $competencia);
+            self::campoModal($form, 'Data limite', $limite);
+            self::campoModal($form, 'Observação (opcional)', $observacao);
             $form->addContent([self::aviso('Cooperados elegíveis: ' . $previa['elegiveis'], 'info')]);
             if ($previa['obrigatoriedade_indefinida'] > 0)
             {
@@ -363,9 +477,17 @@ class NfCompetenciasList extends TPage
         {
             self::exigirPermissao('onAbrir');
             self::validarEnvio(self::FORM_ABERTURA);
+            $mes = self::texto($_POST, 'mes');
+            $ano = self::texto($_POST, 'ano');
+            if (array_key_exists('competencia', $_POST))
+            {
+                preg_match('/^(\d{4})-(\d{2})$/D', self::texto($_POST, 'competencia'), $competencia);
+                $ano = $competencia[1] ?? '';
+                $mes = $competencia[2] ?? '';
+            }
             $resultado = NfCompetenciasService::abrirCompetencia(
-                (int) self::texto($_POST, 'mes'),
-                (int) self::texto($_POST, 'ano'),
+                (int) $mes,
+                (int) $ano,
                 self::texto($_POST, 'data_limite'),
                 self::texto($_POST, 'observacao')
             );
@@ -401,7 +523,7 @@ class NfCompetenciasList extends TPage
             }
             if (!$previa['requer_autorizacao'] || $previa['usuario_autorizado'])
             {
-                $form->addFields([new TLabel('Observação (opcional)'), self::area('observacao')]);
+                self::campoModal($form, 'Observação (opcional)', self::area('observacao'));
                 self::campoOculto($form, 'id', $id);
                 self::campoOculto($form, 'pendencias', $previa['nao_resolvidas']);
                 $metodo = $previa['requer_autorizacao'] ? 'onEncerrarComPendencias' : 'onEncerrar';
@@ -457,7 +579,7 @@ class NfCompetenciasList extends TPage
             $competencia = NfCompetenciasService::obterCompetencia((int) ($param['id'] ?? 0));
             $form = self::formModal(self::FORM_REABERTURA);
             self::campoOculto($form, 'id', $competencia['id']);
-            $form->addFields([new TLabel('Justificativa'), self::area('justificativa')]);
+            self::campoModal($form, 'Justificativa', self::area('justificativa'));
             self::acaoFormulario($form, 'Confirmar reabertura', 'onSalvarReabertura', 'fas:lock-open');
             self::mostrarModal('Reabrir ' . self::formatarCompetencia($competencia['competencia']), $form);
         }
@@ -489,19 +611,19 @@ class NfCompetenciasList extends TPage
         $botao = $form->addButton($fechar, '$(this).closest(".ui-dialog-content").dialog("close")', 'fas:times');
         $botao->setTagName('button');
         $botao->setProperty('type', 'button');
-        $botao->addStyleClass('nf-botao-neutro');
+        $botao->addStyleClass('nf-botao nf-botao-neutro');
         return $form;
     }
 
     private static function acaoFormulario(BootstrapFormBuilder $form, string $rotulo, string $metodo, string $icone): void
     {
         $form->enableCSRFProtection();
-        $form->addAction($rotulo, self::acaoModal($metodo), $icone)->addStyleClass('nf-botao-principal');
+        $form->addAction($rotulo, self::acaoModal($metodo), $icone)->addStyleClass('nf-botao nf-botao-principal');
     }
 
     private static function mostrarModal(string $titulo, BootstrapFormBuilder $form): void
     {
-        $janela = TWindow::create($titulo, 620, null);
+        $janela = TWindow::create($titulo, 520, null);
         $janela->setDialogClass('nf-competencias-dialog');
         $janela->add($form);
         $janela->show();
@@ -548,7 +670,14 @@ class NfCompetenciasList extends TPage
         $lista->add(TElement::tag('dt', 'Status'));
         $lista->add(TElement::tag('dd', self::status($competencia['status_nome'] ?? '—', $competencia['status_codigo'])));
         $resumo->add($lista);
-        $resumo->add(self::totais($competencia['totais']));
+        $totais = $competencia['totais'];
+        $resumo->add(self::progresso(
+            $totais['percentual_resolvido'],
+            $totais['resolvidas'],
+            $totais['por_status'][NfCompetenciasService::OBRIGACAO_DISPENSADO] ?? 0,
+            $totais['total']
+        ));
+        $resumo->add(self::totais($totais));
         return $resumo;
     }
 
@@ -571,17 +700,25 @@ class NfCompetenciasList extends TPage
         return $lista;
     }
 
-    private static function progresso(float $valor): TElement
+    private static function progresso(float $valor, int $resolvidas, int $dispensadas, int $total): TElement
     {
-        $grupo = new TElement('span');
-        $grupo->class = 'nf-progresso';
-        $barra = new TElement('progress');
-        $barra->value = $valor;
-        $barra->max = 100;
-        $barra->{'aria-label'} = 'Progresso de conclusão';
-        $grupo->add($barra);
-        $grupo->add(TElement::tag('span', rtrim(rtrim(number_format($valor, 2, ',', '.'), '0'), ',') . '%'));
-        return $grupo;
+        $escala = 100 / max(1, $total);
+        $larguraConcluidas = ($resolvidas - $dispensadas) * $escala;
+        $larguraDispensadas = $dispensadas * $escala;
+        return TElement::tag('div', [
+            TElement::tag('div', [
+                TElement::tag('strong', number_format($valor, 0, ',', '.') . '%'),
+                TElement::tag('span', $resolvidas . '/' . $total),
+            ], ['class' => 'nf-progresso-rotulo', 'aria-hidden' => 'true']),
+            TElement::tag('div', [
+                TElement::tag('span', '', ['class' => 'nf-progresso-concluidas', 'style' => "width:{$larguraConcluidas}%"]),
+                TElement::tag('span', '', ['class' => 'nf-progresso-dispensadas', 'style' => "width:{$larguraDispensadas}%"]),
+            ], [
+                'class' => 'nf-progresso-barra', 'role' => 'progressbar', 'aria-label' => 'Progresso de conclusão',
+                'aria-valuemin' => 0, 'aria-valuemax' => 100, 'aria-valuenow' => $valor,
+                'aria-valuetext' => "$resolvidas de $total obrigações resolvidas",
+            ]),
+        ], ['class' => 'nf-progresso']);
     }
 
     private static function status(string $nome, ?string $codigo): TElement
@@ -592,7 +729,7 @@ class NfCompetenciasList extends TPage
 
     private static function linkAcao(string $rotulo, string $icone, string $metodo, int $id): TActionLink
     {
-        $link = new TActionLink('', self::acaoModal($metodo, $id), null, null, null, $icone);
+        $link = new TActionLink(self::icone($icone), self::acaoModal($metodo, $id));
         $link->addStyleClass('nf-acao');
         $link->title = $rotulo;
         $link->{'aria-label'} = $rotulo;
@@ -614,6 +751,13 @@ class NfCompetenciasList extends TPage
         $campo = new THidden($nome);
         $campo->setValue($valor);
         $form->addFields([$campo]);
+    }
+
+    private static function campoModal(BootstrapFormBuilder $form, string $rotulo, TField $campo): void
+    {
+        $label = new TLabel($rotulo);
+        $label->setProperty('for', $campo->getId());
+        $form->addFields([$label, $campo]);
     }
 
     private static function combo(string $nome, array $opcoes, string $opcaoInicial): TCombo
@@ -648,7 +792,12 @@ class NfCompetenciasList extends TPage
     private static function formatarCompetencia(string $data): string
     {
         $mes = (int) substr($data, 5, 2);
-        return (self::MESES[$mes] ?? '') . ' de ' . substr($data, 0, 4);
+        return (self::MESES[$mes] ?? '') . ' / ' . substr($data, 0, 4);
+    }
+
+    private static function icone(string $nome): string
+    {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . self::ICONES[$nome] . '</svg>';
     }
 
     private static function texto(array $dados, string $chave): string
