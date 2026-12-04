@@ -335,14 +335,6 @@ class NfCompetenciasList extends TPage
         $titulo = TElement::tag('div', [
             TElement::tag('h2', self::icone('lista') . 'Lista de competências', ['id' => $tituloId]),
         ], ['class' => 'rede-table-heading']);
-        if ($totalGeral > 0)
-        {
-            $gerenciar = new TActionLink('Gerenciar', self::acaoModal('onGerenciar', null, $estado));
-            $gerenciar->addStyleClass('rede-btn rede-btn-secondary rede-btn-sm');
-            $gerenciar->{'aria-label'} = 'Gerenciar competências';
-            $gerenciar->{'aria-haspopup'} = 'dialog';
-            $titulo->add($gerenciar);
-        }
         $painel->add(TElement::tag('header', [
             $titulo,
             $this->criarPaginacao($total, $pagina, $estado),

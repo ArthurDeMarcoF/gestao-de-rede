@@ -1,5 +1,6 @@
 .nf-competencias.rede-list-page {
     --rede-table-min-width: 970px;
+    --rede-table-cell-padding: 8px;
 }
 
 .nf-competencias-modal .nf-resumo {
