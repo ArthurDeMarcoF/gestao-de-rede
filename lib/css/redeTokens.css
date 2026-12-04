@@ -10,6 +10,7 @@
     --rede-accent-soft: #e6fffb;
     --rede-accent-border: #a8d9d2;
     --rede-focus: #00836f;
+    --rede-focus-ring: rgb(0 131 111 / 12%);
     --rede-text: #111827;
     --rede-text-label: #34445c;
     --rede-text-muted: #64748b;
@@ -48,6 +49,7 @@
     --rede-radius-xl: 20px;
     --rede-radius-pill: 999px;
     --rede-shadow: 0 8px 22px rgb(15 23 42 / 5%);
+    --rede-shadow-md: 0 10px 26px rgb(15 23 42 / 5.5%);
     --rede-shadow-hero: 0 14px 30px rgb(0 77 69 / 18%), inset 0 1px 0 rgb(255 255 255 / 8%);
     --rede-shadow-modal: 0 20px 54px rgb(15 23 42 / 25%);
     color: var(--rede-text);
@@ -61,6 +63,7 @@
     --rede-accent-soft: #123834;
     --rede-accent-border: #367b73;
     --rede-focus: #2dd4bf;
+    --rede-focus-ring: rgb(20 184 166 / 22%);
     --rede-text: #edf2f9;
     --rede-text-label: #dbeafe;
     --rede-text-muted: #a8b6c9;
@@ -83,6 +86,7 @@
     --rede-muted-text: #cbd5e1;
     --rede-muted-soft: #39495d;
     --rede-shadow: 0 8px 22px rgb(0 0 0 / 20%);
+    --rede-shadow-md: 0 10px 26px rgb(0 0 0 / 28%);
     --rede-shadow-modal: 0 20px 54px rgb(0 0 0 / 42%);
     color-scheme: dark;
 }

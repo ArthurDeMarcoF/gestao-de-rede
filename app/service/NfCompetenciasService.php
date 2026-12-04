@@ -90,8 +90,7 @@ class NfCompetenciasService
      * as obrigações PENDENTE dos cooperados com ativo = 'S' e
      * flg_obrigatorio_nf = 'S'.
      *
-     * @return array [competencia_id, competencia, obrigacoes_geradas,
-     *                cooperados_obrigatoriedade_indefinida]
+     * @return array [competencia_id, competencia, obrigacoes_geradas]
      */
     public static function abrirCompetencia(int $prm_mes, int $prm_ano, string $prm_data_limite, ?string $prm_observacao = null): array
     {
@@ -142,10 +141,9 @@ class NfCompetenciasService
             $aux_geradas = self::gerarObrigacoesInterno($aux_obj->id, $aux_usuario);
 
             return [
-                'competencia_id'                        => (int) $aux_obj->id,
-                'competencia'                           => $aux_competencia,
-                'obrigacoes_geradas'                    => $aux_geradas,
-                'cooperados_obrigatoriedade_indefinida' => self::contarObrigatoriedadeIndefinida(),
+                'competencia_id'     => (int) $aux_obj->id,
+                'competencia'        => $aux_competencia,
+                'obrigacoes_geradas' => $aux_geradas,
             ];
         });
     }
@@ -456,45 +454,29 @@ class NfCompetenciasService
         });
     }
 
+    /**
+     * Conta os cooperados ativos e as flags S e N separadamente.
+     * Valores residuais entram apenas no total de ativos.
+     *
+     * @return array [obrigatorios, nao_obrigatorios, total_ativos]
+     */
     public static function previaAbertura(): array
     {
         return self::executar(function () {
             $criterio = self::CRITERIO_COOPERADO_ELEGIVEL;
-            $elegiveis = TTransaction::get()->query("SELECT COUNT(*) FROM cooperados c WHERE {$criterio}")->fetchColumn();
+            $totais = TTransaction::get()->query(
+                "SELECT COUNT(CASE WHEN {$criterio} THEN 1 END) AS obrigatorios,
+                        COUNT(CASE WHEN c.flg_obrigatorio_nf = 'N' THEN 1 END) AS nao_obrigatorios,
+                        COUNT(*) AS total_ativos
+                   FROM cooperados c
+                  WHERE c.ativo = 'S'"
+            )->fetch(PDO::FETCH_ASSOC);
 
             return [
-                'elegiveis' => (int) $elegiveis,
-                'obrigatoriedade_indefinida' => self::contarObrigatoriedadeIndefinida(),
+                'obrigatorios' => (int) $totais['obrigatorios'],
+                'nao_obrigatorios' => (int) $totais['nao_obrigatorios'],
+                'total_ativos' => (int) $totais['total_ativos'],
             ];
-        });
-    }
-
-    /**
-     * Quantidade de cooperados ativos com flg_obrigatorio_nf indefinido
-     * (NULL ou vazio), para conferência administrativa. Esses cooperados não
-     * recebem obrigação automática.
-     */
-    public static function contarObrigatoriedadeIndefinida(): int
-    {
-        return self::executar(function () {
-            $aux_sql = "SELECT COUNT(*) FROM cooperados
-                         WHERE ativo = 'S'
-                           AND (flg_obrigatorio_nf IS NULL OR TRIM(flg_obrigatorio_nf) = '')";
-            return (int) TTransaction::get()->query($aux_sql)->fetchColumn();
-        });
-    }
-
-    /**
-     * Lista (id, nome, crm) dos cooperados ativos com obrigatoriedade indefinida.
-     */
-    public static function listarObrigatoriedadeIndefinida(): array
-    {
-        return self::executar(function () {
-            $aux_sql = "SELECT id, nome, crm FROM cooperados
-                         WHERE ativo = 'S'
-                           AND (flg_obrigatorio_nf IS NULL OR TRIM(flg_obrigatorio_nf) = '')
-                         ORDER BY nome";
-            return TTransaction::get()->query($aux_sql)->fetchAll(PDO::FETCH_ASSOC);
         });
     }
 

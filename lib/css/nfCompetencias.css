@@ -1,5 +1,5 @@
 .nf-competencias.rede-list-page {
-    --rede-table-min-width: 1060px;
+    --rede-table-min-width: 970px;
 }
 
 .nf-competencias-modal .nf-resumo {
@@ -97,7 +97,7 @@
     background: var(--rede-surface-soft);
 }
 
-.nf-abertura-card:is(.rede-tone-success, .rede-tone-warning) {
+.nf-abertura-card.rede-tone-success {
     border-color: color-mix(in srgb, var(--rede-tone) 27%, var(--rede-border));
     background: color-mix(in srgb, var(--rede-tone-soft) 52%, var(--rede-surface));
 }
@@ -141,11 +141,6 @@
     color: var(--rede-text-muted);
     font-size: var(--rede-font-sm);
     line-height: 1.4;
-}
-
-.nf-abertura-resumo .rede-alert {
-    margin-top: var(--rede-space-2);
-    font-size: var(--rede-font-sm);
 }
 
 @media (max-width: 480px) {

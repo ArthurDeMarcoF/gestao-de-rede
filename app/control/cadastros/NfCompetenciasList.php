@@ -7,6 +7,8 @@ class NfCompetenciasList extends TPage
     private const FORM_ABERTURA = 'nf_competencias_abertura';
     private const FORM_ENCERRAMENTO = 'nf_competencias_encerramento';
     private const FORM_REABERTURA = 'nf_competencias_reabertura';
+    private const FORM_GERENCIAMENTO = 'nf_competencias_gerenciamento';
+    private const FORM_DETALHES = 'nf_competencias_detalhes';
 
     private const MESES = [
         1 => 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -43,15 +45,9 @@ class NfCompetenciasList extends TPage
         'aberta' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/>',
         'encerrada' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
         'mais' => '<path d="M12 5v14M5 12h14"/>',
-        'seta' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
         'busca' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
-        'filtros' => '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>',
-        'atualizar' => '<path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 11.7-3L20 9M4 15l2.8 3a7 7 0 0 0 11.7-3"/>',
-        'limpar' => '<path d="m6 6 12 12M18 6 6 18"/>',
         'lista' => '<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
-        'detalhes' => '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
         'usuarios' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/>',
-        'alerta' => '<path d="M10.3 4.5 3 18a1.5 1.5 0 0 0 1.3 2.2h15.4A1.5 1.5 0 0 0 21 18L13.7 4.5a2 2 0 0 0-3.4 0ZM12 9v4m0 3h.01"/>',
     ];
 
     private static function incluirRecursos(): void
@@ -140,7 +136,6 @@ class NfCompetenciasList extends TPage
         $pagina = 1 + intdiv(min($estado['offset'], max(0, $total - 1)), self::PAGINA);
         $estado['offset'] = ($pagina - 1) * self::PAGINA;
         $tela->add($this->criarListagem(array_slice($linhas, $estado['offset'], self::PAGINA), $total, count($competencias), $pagina, $estado));
-        $tela->add(TElement::tag('p', 'O progresso considera as obrigações concluídas e dispensadas.', ['class' => 'rede-text-muted rede-note']));
     }
 
     private static function correspondeBusca(string $competencia, string $busca): bool
@@ -218,8 +213,8 @@ class NfCompetenciasList extends TPage
             $card->add(TElement::tag('span', self::icone($icone), ['class' => 'rede-card-icon']));
             $card->add(TElement::tag('span', [
                 TElement::tag('span', $rotulo, ['class' => 'rede-card-title']),
-                TElement::tag('strong', number_format($total, 0, ',', '.')),
-                TElement::tag('small', $complemento, ['class' => 'rede-text-muted']),
+                TElement::tag('strong', number_format($total, 0, ',', '.'), ['class' => 'rede-card-value']),
+                TElement::tag('small', $complemento, ['class' => 'rede-card-description']),
             ], ['class' => 'rede-card-copy']));
             $indicadores->add($card);
         }
@@ -259,23 +254,23 @@ class NfCompetenciasList extends TPage
 
         $filtros = TElement::tag('div', [], ['class' => 'rede-filters', 'role' => 'group', 'aria-label' => 'Filtros da listagem']);
         foreach ([
-            '' => ['Todos', 'lista'],
-            NfCompetenciasService::COMPETENCIA_ABERTA => ['Abertas', 'aberta'],
-            NfCompetenciasService::COMPETENCIA_ENCERRADA => ['Encerradas', 'encerrada'],
-        ] as $status => [$rotulo, $icone])
+            '' => 'Todos',
+            NfCompetenciasService::COMPETENCIA_ABERTA => 'Abertas',
+            NfCompetenciasService::COMPETENCIA_ENCERRADA => 'Encerradas',
+        ] as $status => $rotulo)
         {
-            $link = new TActionLink(self::icone($icone) . $rotulo, $this->acaoStatus($estado, $status));
+            $link = new TActionLink($rotulo, $this->acaoStatus($estado, $status));
             $link->addStyleClass('rede-filter');
             $link->{'aria-current'} = $estado['status'] === $status ? 'true' : 'false';
             $link->{'data-rede-carry-search'} = '';
             $filtros->add($link);
         }
-        $limpar = new TActionLink(self::icone('limpar') . 'Limpar', $this->acaoLimpar($estado));
+        $limpar = new TActionLink('<i class="fas fa-eraser" aria-hidden="true"></i> Limpar', $this->acaoLimpar($estado));
         $limpar->addStyleClass('rede-filter');
         $filtros->add($limpar);
         $quantidade = (int) ($estado['mes'] > 0) + (int) ($estado['ano'] > 0) + (int) ($estado['status'] !== '');
-        $filtrosAvancados = new TActionLink(self::icone('filtros') . 'Filtros', self::acaoModal('onFiltros', null, $estado));
-        $filtrosAvancados->addStyleClass('rede-filter rede-filter-advanced');
+        $filtrosAvancados = new TActionLink('<i class="fas fa-filter" aria-hidden="true"></i> Filtros', self::acaoModal('onFiltros', null, $estado));
+        $filtrosAvancados->addStyleClass('rede-filter');
         $filtrosAvancados->{'aria-haspopup'} = 'dialog';
         $filtrosAvancados->{'data-rede-carry-search'} = '';
         if ($quantidade)
@@ -328,7 +323,6 @@ class NfCompetenciasList extends TPage
             'progresso' => $competencia['totais']['percentual_resolvido'],
             'status' => $competencia['status_nome'] ?? '—',
             'status_codigo' => $competencia['status_codigo'],
-            'acoes' => '',
         ] + $competencia['totais']['por_status']);
     }
 
@@ -338,43 +332,53 @@ class NfCompetenciasList extends TPage
         $painel->class = 'rede-table-card';
         $tituloId = 'nf-competencias-listagem-' . $estado['nf_view'];
         $painel->{'aria-labelledby'} = $tituloId;
-        $atualizar = new TActionLink(self::icone('atualizar'), new TAction([$this, 'onReload'], $estado));
-        $atualizar->addStyleClass('rede-btn rede-btn-secondary rede-btn-icon');
-        $atualizar->title = 'Atualizar listagem';
-        $atualizar->{'aria-label'} = 'Atualizar listagem';
-        $atualizar->{'data-rede-carry-search'} = '';
+        $titulo = TElement::tag('div', [
+            TElement::tag('h2', self::icone('lista') . 'Lista de competências', ['id' => $tituloId]),
+        ], ['class' => 'rede-table-heading']);
+        if ($totalGeral > 0)
+        {
+            $gerenciar = new TActionLink('Gerenciar', self::acaoModal('onGerenciar', null, $estado));
+            $gerenciar->addStyleClass('rede-btn rede-btn-secondary rede-btn-sm');
+            $gerenciar->{'aria-label'} = 'Gerenciar competências';
+            $gerenciar->{'aria-haspopup'} = 'dialog';
+            $titulo->add($gerenciar);
+        }
         $painel->add(TElement::tag('header', [
-            TElement::tag('h2', self::icone('lista') . 'Competências cadastradas', ['id' => $tituloId]),
-            TElement::tag('div', [
-                TElement::tag('span', $total . ($total === 1 ? ' competência' : ' competências'), ['class' => 'rede-text-muted']),
-                $atualizar,
-            ], ['class' => 'rede-actions']),
+            $titulo,
+            $this->criarPaginacao($total, $pagina, $estado),
         ], ['class' => 'rede-table-header']));
         $painel->add($total ? $this->criarTabela($linhas, $estado) : $this->estadoVazio($totalGeral > 0, $estado));
-
-        $paginacao = new TElement('footer');
-        $paginacao->class = 'rede-paginacao';
-        $inicio = $total ? $estado['offset'] + 1 : 0;
-        $fim = $estado['offset'] + count($linhas);
-        $paginacao->add(TElement::tag('span', "{$inicio}–{$fim} de {$total}", ['class' => 'rede-text-muted']));
-        $quantidadePaginas = max(1, intdiv($total + self::PAGINA - 1, self::PAGINA));
-        if ($quantidadePaginas > 1)
-        {
-            $navegacao = new TPageNavigation;
-            $navegacao->setAction(new TAction([$this, 'onReload'], $estado));
-            $navegacao->setCount($total);
-            $navegacao->setLimit(self::PAGINA);
-            $navegacao->setProperties([
-                'order' => $estado['order'],
-                'direction' => $estado['direction'],
-                'page' => $pagina,
-                'first_page' => 1 + 10 * intdiv($pagina - 1, 10),
-            ]);
-            $paginacao->add($navegacao);
-        }
-        $paginacao->add(TElement::tag('span', "Página {$pagina} de {$quantidadePaginas}", ['class' => 'rede-text-muted']));
-        $painel->add($paginacao);
         return $painel;
+    }
+
+    private function criarPaginacao(int $total, int $pagina, array $estado): TElement
+    {
+        $paginas = max(1, intdiv($total + self::PAGINA - 1, self::PAGINA));
+        $atualizar = new TActionLink('<i class="fas fa-sync-alt" aria-hidden="true"></i>', new TAction([$this, 'onReload'], $estado));
+        $atualizar->addStyleClass('rede-btn rede-btn-secondary rede-btn-sm rede-btn-icon');
+        $atualizar->title = 'Atualizar lista';
+        $atualizar->{'aria-label'} = 'Atualizar lista';
+        $atualizar->{'data-rede-carry-search'} = '';
+
+        return TElement::tag('nav', [
+            $atualizar,
+            $this->botaoPagina('<i class="fas fa-chevron-left" aria-hidden="true"></i> Anterior', $estado['offset'] - self::PAGINA, $pagina === 1, $estado),
+            TElement::tag('span', "Página {$pagina} de {$paginas} · " . number_format($total, 0, ',', '.') . ' registro(s)', ['class' => 'rede-paginacao-info']),
+            $this->botaoPagina('Próxima <i class="fas fa-chevron-right" aria-hidden="true"></i>', $estado['offset'] + self::PAGINA, $pagina === $paginas, $estado),
+        ], ['class' => 'rede-paginacao rede-paginacao-top', 'aria-label' => 'Paginação da lista']);
+    }
+
+    private function botaoPagina(string $conteudo, int $offset, bool $desabilitado, array $estado): TElement
+    {
+        $classe = 'rede-btn rede-btn-secondary rede-btn-sm';
+        if ($desabilitado)
+        {
+            return TElement::tag('button', $conteudo, ['type' => 'button', 'disabled' => 'disabled', 'class' => $classe]);
+        }
+        $link = new TActionLink($conteudo, new TAction([$this, 'onReload'], ['offset' => $offset] + $estado));
+        $link->addStyleClass($classe);
+        $link->{'data-rede-carry-search'} = '';
+        return $link;
     }
 
     private function criarTabela(array $linhas, array $estado): TElement
@@ -420,6 +424,7 @@ class NfCompetenciasList extends TPage
             $alinhamento = in_array($campo, ['competencia', 'data_limite', 'progresso', 'status'], true) ? 'left' : 'center';
             $coluna = new TDataGridColumn($campo, $titulosCurtos[$campo] ?? $rotulo, $alinhamento);
             $coluna->setAction(new TAction([$this, 'onReload'], ['order' => $campo, 'offset' => 0] + $estado));
+            $coluna->setProperty('data-rede-carry-search', '1');
             $coluna->setProperty('tabindex', 0);
             $coluna->setProperty('scope', 'col');
             if (isset($titulosCurtos[$campo]))
@@ -445,25 +450,6 @@ class NfCompetenciasList extends TPage
             }
             $grade->addColumn($coluna);
         }
-        $podeEncerrar = NfCompetenciasService::usuarioAutorizado('onEncerrar');
-        $podeReabrir = NfCompetenciasService::usuarioAutorizado(NfCompetenciasService::PERMISSAO_REABRIR);
-        $acoes = new TDataGridColumn('acoes', 'Ações', 'center', '112px');
-        $acoes->setTransformer(static function ($valor, $linha) use ($podeEncerrar, $podeReabrir, $estado) {
-            $grupo = new TElement('div');
-            $grupo->class = 'rede-actions rede-table-actions';
-            $grupo->add(self::linkAcao('Acompanhar entregas', 'seta', 'onAcompanhar', $linha->id));
-            $grupo->add(self::linkAcao('Consultar detalhes', 'detalhes', 'onDetalhes', $linha->id));
-            if ($podeEncerrar && $linha->status_codigo === NfCompetenciasService::COMPETENCIA_ABERTA)
-            {
-                $grupo->add(self::linkAcao('Encerrar competência', 'encerrada', 'onConfirmarEncerramento', $linha->id, $estado));
-            }
-            elseif ($podeReabrir && $linha->status_codigo === NfCompetenciasService::COMPETENCIA_ENCERRADA)
-            {
-                $grupo->add(self::linkAcao('Reabrir competência', 'aberta', 'onReabrir', $linha->id, $estado));
-            }
-            return $grupo;
-        });
-        $grade->addColumn($acoes);
         $grade->createModel();
 
         foreach ($linhas as $linha)
@@ -513,13 +499,54 @@ class NfCompetenciasList extends TPage
         TToast::show('info', 'O acompanhamento de entregas estará disponível na próxima etapa.', 'topRight', 'fas:info-circle');
     }
 
+    public static function onGerenciar($param = [])
+    {
+        try
+        {
+            $estado = self::estado($param);
+            $opcoes = [];
+            foreach (NfCompetenciasService::listarCompetencias() as $competencia)
+            {
+                $opcoes[$competencia['id']] = self::formatarCompetencia($competencia['competencia']);
+            }
+            $form = self::formModal(self::nomeFormulario(self::FORM_GERENCIAMENTO, $estado));
+            self::campoModal($form, 'Competência', self::combo('id', $opcoes, 'Selecione uma competência'));
+            $form->addAction('Consultar detalhes', self::acaoModal('onDetalhes', null, $estado), 'fas:search')
+                ->addStyleClass('rede-btn rede-btn-primary');
+            self::mostrarModal('Gerenciar competências', $form);
+        }
+        catch (Throwable $erro)
+        {
+            self::mostrarErro($erro);
+        }
+    }
+
     public static function onDetalhes($param)
     {
         try
         {
-            $competencia = NfCompetenciasService::obterCompetencia((int) ($param['id'] ?? 0));
-            $form = self::formModal(self::nomeFormulario('nf_competencias_detalhes', $param), 'Fechar');
+            $id = (int) self::texto($param, 'id');
+            if ($id <= 0)
+            {
+                throw new Exception('Selecione uma competência.');
+            }
+            $estado = self::estado($param);
+            $competencia = NfCompetenciasService::obterCompetencia($id);
+            $form = self::formModal(self::nomeFormulario(self::FORM_DETALHES, $estado), 'Fechar');
             $form->addContent([self::resumo($competencia)]);
+            if ($competencia['status_codigo'] === NfCompetenciasService::COMPETENCIA_ABERTA
+                && NfCompetenciasService::usuarioAutorizado('onEncerrar'))
+            {
+                $form->addActionLink('Encerrar competência', self::acaoModal('onConfirmarEncerramento', $id, $estado), 'fas:lock')
+                    ->addStyleClass('rede-btn rede-btn-primary');
+            }
+            elseif ($competencia['status_codigo'] === NfCompetenciasService::COMPETENCIA_ENCERRADA
+                && NfCompetenciasService::usuarioAutorizado(NfCompetenciasService::PERMISSAO_REABRIR))
+            {
+                $form->addActionLink('Reabrir competência', self::acaoModal('onReabrir', $id, $estado), 'fas:lock-open')
+                    ->addStyleClass('rede-btn rede-btn-primary');
+            }
+            self::fecharModal(self::nomeFormulario(self::FORM_GERENCIAMENTO, $estado));
             self::mostrarModal(self::formatarCompetencia($competencia['competencia']), $form);
         }
         catch (Throwable $erro)
@@ -632,6 +659,7 @@ class NfCompetenciasList extends TPage
                 $metodo = $previa['requer_autorizacao'] ? 'onEncerrarComPendencias' : 'onEncerrar';
                 self::acaoFormulario($form, 'Confirmar encerramento', $metodo, 'fas:lock', $param);
             }
+            self::fecharModal(self::nomeFormulario(self::FORM_DETALHES, $param));
             self::mostrarModal('Encerrar ' . self::formatarCompetencia($previa['competencia']), $form);
         }
         catch (Throwable $erro)
@@ -685,6 +713,7 @@ class NfCompetenciasList extends TPage
             self::campoOculto($form, 'id', $competencia['id']);
             self::campoModal($form, 'Justificativa', self::area('justificativa'));
             self::acaoFormulario($form, 'Confirmar reabertura', 'onSalvarReabertura', 'fas:lock-open', $param);
+            self::fecharModal(self::nomeFormulario(self::FORM_DETALHES, $param));
             self::mostrarModal('Reabrir ' . self::formatarCompetencia($competencia['competencia']), $form);
         }
         catch (Throwable $erro)
@@ -841,48 +870,43 @@ class NfCompetenciasList extends TPage
 
     private static function resumoAbertura(array $previa): TElement
     {
-        $indefinidos = $previa['obrigatoriedade_indefinida'] ?? null;
-        $temIndefinidos = $indefinidos > 0;
         $indicadores = [
             [
-                'Cooperados elegíveis',
-                number_format($previa['elegiveis'], 0, ',', '.'),
+                'Cooperados obrigatórios',
+                $previa['obrigatorios'],
                 'Receberão automaticamente uma pendência de nota fiscal.',
-                'usuarios',
                 'rede-tone-success',
             ],
             [
-                'Obrigatoriedade indefinida',
-                $indefinidos === null ? '—' : number_format($indefinidos, 0, ',', '.'),
-                'Cooperados ativos que ainda não possuem a obrigatoriedade de NF definida.',
-                'alerta',
-                $temIndefinidos ? 'rede-tone-warning' : 'rede-tone-muted',
+                'Cooperados não obrigatórios',
+                $previa['nao_obrigatorios'],
+                'Não serão incluídos na competência de notas fiscais.',
+                'rede-tone-muted',
             ],
         ];
         $lista = TElement::tag('dl', [], ['class' => 'nf-abertura-indicadores']);
-        foreach ($indicadores as [$rotulo, $valor, $descricao, $icone, $tom])
+        foreach ($indicadores as [$rotulo, $valor, $descricao, $tom])
         {
             $lista->add(TElement::tag('div', [
                 TElement::tag('dt', [
-                    TElement::tag('span', self::icone($icone), ['class' => 'nf-abertura-resumo-icone']),
+                    TElement::tag('span', self::icone('usuarios'), ['class' => 'nf-abertura-resumo-icone']),
                     TElement::tag('span', $rotulo),
                 ]),
                 TElement::tag('dd', [
-                    TElement::tag('strong', $valor),
+                    TElement::tag('strong', number_format($valor, 0, ',', '.')),
                     TElement::tag('span', $descricao),
                 ]),
             ], ['class' => 'nf-abertura-card ' . $tom]));
         }
 
-        $resumo = TElement::tag('section', [
+        return TElement::tag('section', [
             TElement::tag('h2', 'Resumo da abertura'),
             $lista,
+            TElement::tag('p', [
+                'Total de cooperados ativos · ',
+                TElement::tag('strong', number_format($previa['total_ativos'], 0, ',', '.')),
+            ], ['class' => 'rede-note rede-text-muted']),
         ], ['class' => 'nf-abertura-resumo']);
-        if ($temIndefinidos)
-        {
-            $resumo->add(self::aviso('Os cooperados com obrigatoriedade indefinida não serão incluídos automaticamente na competência.', 'warning'));
-        }
-        return $resumo;
     }
 
     private static function progresso(float $valor, int $resolvidas, int $dispensadas, int $total): TElement
@@ -910,15 +934,6 @@ class NfCompetenciasList extends TPage
     {
         $tom = $codigo === NfCompetenciasService::COMPETENCIA_ABERTA ? 'rede-tone-success' : 'rede-tone-muted';
         return TElement::tag('span', self::escapar($nome), ['class' => 'rede-badge rede-badge-status ' . $tom]);
-    }
-
-    private static function linkAcao(string $rotulo, string $icone, string $metodo, int $id, array $estado = []): TActionLink
-    {
-        $link = new TActionLink(self::icone($icone), self::acaoModal($metodo, $id, $estado));
-        $link->addStyleClass('rede-btn rede-btn-secondary rede-btn-icon');
-        $link->title = $rotulo;
-        $link->{'aria-label'} = $rotulo;
-        return $link;
     }
 
     private static function acaoModal(string $metodo, ?int $id = null, array $estado = []): TAction

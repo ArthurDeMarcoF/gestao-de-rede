@@ -97,6 +97,27 @@
     font-size: 15px;
 }
 
+:is(.rede-page, .rede-modal) .rede-btn-sm {
+    gap: var(--rede-space-2);
+    min-height: 0;
+    padding: 8px 12px;
+    border-radius: 11px;
+    font-size: var(--rede-font-sm);
+    line-height: 1;
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-sm.rede-btn-secondary:not(:hover),
+:is(.rede-page, .rede-modal) .rede-btn-sm.rede-btn-secondary:disabled {
+    border-color: var(--rede-border);
+    background: var(--rede-surface-soft);
+    color: var(--rede-text-label);
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-sm:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
 :is(.rede-page, .rede-modal) .rede-badge {
     display: inline-flex;
     align-items: center;
