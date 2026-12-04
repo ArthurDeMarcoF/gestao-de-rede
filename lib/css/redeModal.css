@@ -45,6 +45,24 @@
     letter-spacing: -.01em;
 }
 
+.rede-modal.ui-dialog:has(> .ui-dialog-content > .rede-modal-description) .ui-dialog-titlebar {
+    padding: var(--rede-space-5) var(--rede-modal-gutter, var(--rede-space-5)) var(--rede-space-1) !important;
+    border-bottom: 0;
+}
+
+.rede-modal.ui-dialog:has(> .ui-dialog-content > .rede-modal-description) .ui-dialog-title {
+    font-size: 22px;
+    line-height: 1.25;
+}
+
+.rede-modal .rede-modal-description {
+    margin: 0;
+    padding: 0 var(--rede-modal-gutter, var(--rede-space-5)) var(--rede-space-4);
+    border-bottom: 1px solid var(--rede-border-soft);
+    color: var(--rede-text-muted);
+    font: var(--rede-font-base)/1.45 var(--rede-font);
+}
+
 .rede-modal.ui-dialog .ui-dialog-titlebar-close {
     top: 50%;
     right: var(--rede-space-4);

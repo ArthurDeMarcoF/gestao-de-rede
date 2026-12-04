@@ -52,6 +52,32 @@
 :is(.rede-page, .rede-modal) .rede-form .rede-field-label label { display: block; margin: 0 0 var(--rede-space-1); }
 :is(.rede-page, .rede-modal) .rede-form .rede-field-control { min-width: 0; }
 
+:is(.rede-page, .rede-modal) .rede-form .rede-form-stacked-fields {
+    row-gap: var(--rede-space-3);
+}
+
+:is(.rede-page, .rede-modal) .rede-form .rede-form-stacked-fields > .fb-field-container > .fb-inline-field-container {
+    display: block !important;
+    float: none !important;
+    padding-right: 0 !important;
+}
+
+:is(.rede-page, .rede-modal) .rede-form .rede-form-stacked-fields label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: var(--rede-font-md);
+}
+
+:is(.rede-page, .rede-modal) .rede-form .rede-form-stacked-fields :is(input, select, textarea) {
+    min-height: 42px;
+    padding: 9px 11px;
+    font-size: var(--rede-font-base);
+}
+
+:is(.rede-page, .rede-modal) .rede-form .rede-form-stacked-fields textarea {
+    resize: vertical;
+}
+
 :is(.rede-page, .rede-modal) .rede-form :is(.rede-form-actions, .card-footer) {
     display: flex;
     flex-wrap: wrap;

@@ -543,16 +543,27 @@ class NfCompetenciasList extends TPage
             $limite->setSize('100%');
             $observacao = self::area('observacao');
             $observacao->setProperty('placeholder', 'Inclua orientações sobre o período, se necessário.');
-            self::campoModal($form, 'Competência', $competencia);
-            self::campoModal($form, 'Data limite', $limite);
-            self::campoModal($form, 'Observação (opcional)', $observacao);
-            $form->addContent([self::aviso('Cooperados elegíveis: ' . $previa['elegiveis'], 'info')]);
-            if ($previa['obrigatoriedade_indefinida'] > 0)
-            {
-                $form->addContent([self::aviso('Cooperados ativos com obrigatoriedade de NF indefinida: ' . $previa['obrigatoriedade_indefinida'], 'warning')]);
-            }
+
+            $periodo = $form->addFields(
+                [self::rotuloCampo('Competência', $competencia), $competencia],
+                [self::rotuloCampo('Data limite', $limite), $limite]
+            );
+            $periodo->class = 'rede-form-stacked-fields';
+            $periodo->layout = ['col-12 col-sm-6', 'col-12 col-sm-6'];
+
+            $observacoes = $form->addFields([self::rotuloCampo('Observação (opcional)', $observacao), $observacao]);
+            $observacoes->class = 'rede-form-stacked-fields';
+            $observacoes->layout = ['col-12'];
+            $form->addContent([self::resumoAbertura($previa)])->layout = ['col-12'];
+
             self::acaoFormulario($form, 'Abrir competência', 'onAbrir', 'fas:plus', $param);
-            self::mostrarModal('Nova competência', $form);
+            self::mostrarModal(
+                'Nova competência',
+                $form,
+                'Defina o período e o prazo limite para recebimento das notas fiscais.',
+                580,
+                'nf-competencias-abertura'
+            );
         }
         catch (Throwable $erro)
         {
@@ -714,13 +725,23 @@ class NfCompetenciasList extends TPage
         $form->addAction($rotulo, self::acaoModal($metodo, null, $estado), $icone)->addStyleClass('rede-btn rede-btn-primary');
     }
 
-    private static function mostrarModal(string $titulo, BootstrapFormBuilder $form): void
+    private static function mostrarModal(
+        string $titulo,
+        BootstrapFormBuilder $form,
+        string $descricao = '',
+        int $largura = 520,
+        string $classe = ''
+    ): void
     {
-        $janela = TWindow::create($titulo, 520, null);
-        $janela->setMinWidth(0.94, 520);
-        $janela->setDialogClass('rede-modal nf-competencias-modal');
+        $janela = TWindow::create($titulo, $largura, null);
+        $janela->setMinWidth(0.94, $largura);
+        $janela->setDialogClass(trim('rede-modal nf-competencias-modal ' . $classe));
         $janela->window_name = $form->getName();
         $janela->setProperty('name', $form->getName());
+        if ($descricao !== '')
+        {
+            $janela->add(TElement::tag('p', self::escapar($descricao), ['class' => 'rede-modal-description']));
+        }
         $janela->add($form);
         $janela->show();
     }
@@ -812,6 +833,40 @@ class NfCompetenciasList extends TPage
         return $lista;
     }
 
+    private static function resumoAbertura(array $previa): TElement
+    {
+        $valores = [
+            'Cooperados elegíveis' => number_format($previa['elegiveis'], 0, ',', '.'),
+        ];
+        if (isset($previa['obrigatoriedade_indefinida']))
+        {
+            $indefinidos = $previa['obrigatoriedade_indefinida'];
+            $contagem = number_format($indefinidos, 0, ',', '.');
+            $valores['Ativos com obrigatoriedade de NF indefinida'] = $indefinidos > 0
+                ? TElement::tag('span', $contagem, ['class' => 'rede-tone-warning'])
+                : $contagem;
+        }
+        $aberta = NfCompetenciasService::COMPETENCIA_ABERTA;
+        $valores['Status inicial'] = self::status(self::STATUS[$aberta], $aberta);
+
+        $lista = TElement::tag('dl', [], ['class' => 'nf-abertura-indicadores']);
+        foreach ($valores as $rotulo => $valor)
+        {
+            $lista->add(TElement::tag('div', [
+                TElement::tag('dt', $rotulo),
+                TElement::tag('dd', $valor),
+            ]));
+        }
+
+        return TElement::tag('section', [
+            TElement::tag('div', [
+                TElement::tag('span', self::icone('lista'), ['class' => 'nf-abertura-resumo-icone']),
+                TElement::tag('h2', 'Resumo da abertura'),
+            ], ['class' => 'nf-abertura-resumo-titulo']),
+            $lista,
+        ], ['class' => 'nf-abertura-resumo']);
+    }
+
     private static function progresso(float $valor, int $resolvidas, int $dispensadas, int $total): TElement
     {
         $escala = 100 / max(1, $total);
@@ -867,9 +922,14 @@ class NfCompetenciasList extends TPage
 
     private static function campoModal(BootstrapFormBuilder $form, string $rotulo, TField $campo): void
     {
+        $form->addFields([self::rotuloCampo($rotulo, $campo)], [$campo])->layout = ['col-12 rede-field-label', 'col-12 rede-field-control'];
+    }
+
+    private static function rotuloCampo(string $rotulo, TField $campo): TLabel
+    {
         $label = new TLabel($rotulo);
         $label->setProperty('for', $campo->getId());
-        $form->addFields([$label], [$campo])->layout = ['col-12 rede-field-label', 'col-12 rede-field-control'];
+        return $label;
     }
 
     private static function combo(string $nome, array $opcoes, string $opcaoInicial): TCombo
@@ -924,7 +984,47 @@ class NfCompetenciasList extends TPage
 
     private static function mensagemErro(Throwable $erro): string
     {
-        return $erro instanceof PDOException ? 'Não foi possível consultar ou atualizar as competências.' : $erro->getMessage();
+        if (!$erro instanceof PDOException)
+        {
+            return $erro->getMessage();
+        }
+
+        self::registrarErroTecnico($erro);
+        $mensagem = 'Não foi possível consultar ou atualizar as competências.';
+        $config = AdiantiApplicationConfig::get();
+        if (!empty($config['general']['debug']))
+        {
+            $mensagem .= ' Detalhe técnico: ' . $erro->getMessage();
+        }
+        return $mensagem;
+    }
+
+    /**
+     * Registra a exceção original no log de erros do PHP (visível em
+     * Administração > Logs). A pilha é montada sem os argumentos das chamadas,
+     * para não gravar credenciais de conexão nem dados enviados pelo usuário.
+     */
+    private static function registrarErroTecnico(Throwable $erro): void
+    {
+        $pilha = [];
+        foreach ($erro->getTrace() as $indice => $quadro)
+        {
+            $pilha[] = sprintf('#%d %s(%s): %s%s%s()', $indice, $quadro['file'] ?? '[interno]', $quadro['line'] ?? '?',
+                $quadro['class'] ?? '', $quadro['type'] ?? '', $quadro['function'] ?? '');
+        }
+        $info = $erro instanceof PDOException ? ($erro->errorInfo ?? []) : [];
+        $anterior = $erro->getPrevious();
+
+        error_log('[NfCompetenciasList] ' . json_encode([
+            'usuario_id' => TSession::getValue('userid'),
+            'excecao' => get_class($erro),
+            'sqlstate' => $info[0] ?? (string) $erro->getCode(),
+            'codigo_driver' => $info[1] ?? null,
+            'mensagem' => $erro->getMessage(),
+            'origem' => $erro->getFile() . ':' . $erro->getLine(),
+            'anterior' => $anterior ? get_class($anterior) . ': ' . $anterior->getMessage() : null,
+            'pilha' => $pilha,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     private static function mostrarErro(Throwable $erro): void
