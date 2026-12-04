@@ -9,6 +9,14 @@ class CooperadosForm extends TPage
     private static $primaryKey = 'id';
     private static $formName = 'form_CooperadosForm';
 
+    private const FISCAL_FIELD_DEFAULTS = [
+        'cnpj_tecnico' => null,
+        'flg_cooperado_pj' => 'N',
+        'cnpj_cooperado' => null,
+        'data_cooperacao_pj' => null,
+        'flg_obrigatorio_nf' => 'S',
+    ];
+
     use Adianti\Base\AdiantiFileSaveTrait;
     use BuilderMasterDetailFieldListTrait;
 
@@ -69,6 +77,11 @@ class CooperadosForm extends TPage
         $flg_declara_dep = new TRadioGroup('flg_declara_dep');
         $numero_filhos = new TEntry('numero_filhos');
         $dt_desfiliacao = new TDate('dt_desfiliacao');
+        $cnpj_tecnico = new TEntry('cnpj_tecnico');
+        $flg_cooperado_pj = new TRadioGroup('flg_cooperado_pj');
+        $cnpj_cooperado = new TEntry('cnpj_cooperado');
+        $data_cooperacao_pj = new TDate('data_cooperacao_pj');
+        $flg_obrigatorio_nf = new TRadioGroup('flg_obrigatorio_nf');
         $enderecos_container = new BPageContainer();
         $contatos_container = new BPageContainer();
         $especialidades_container = new BPageContainer();
@@ -188,6 +201,28 @@ class CooperadosForm extends TPage
         $flg_declara_dep->setUseButton();
         $flg_envio_dados->setUseButton();
         $flg_recolhe_inss->setUseButton();
+
+        $cnpj_tecnico->setMask('AA.AAA.AAA/AAAA-00');
+        $cnpj_cooperado->setMask('AA.AAA.AAA/AAAA-00');
+        $cnpj_tecnico->setMaxLength(18);
+        $cnpj_cooperado->setMaxLength(18);
+        $cnpj_tecnico->addValidation('CNPJ Técnico', new TMaxLengthValidator(), [18]);
+        $cnpj_cooperado->addValidation('CNPJ Cooperado', new TMaxLengthValidator(), [18]);
+        $cnpj_tecnico->setSize('100%');
+        $cnpj_cooperado->setSize('100%');
+
+        $data_cooperacao_pj->setMask('dd/mm/yyyy');
+        $data_cooperacao_pj->setDatabaseMask('yyyy-mm-dd');
+        $data_cooperacao_pj->setSize('100%');
+
+        foreach ([$flg_cooperado_pj, $flg_obrigatorio_nf] as $flag)
+        {
+            $flag->addItems(['S' => 'Sim', 'N' => 'Não']);
+            $flag->setBreakItems(2);
+            $flag->setLayout('horizontal');
+            $flag->setUseButton();
+            $flag->setSize('100%');
+        }
 
         $movimentacoes->setAction(new TAction(['CooperadosMovimentacoesList', 'onShow']));
         $beneficios_container->setAction(new TAction(['BeneficiosCortinaList', 'onShow']));
@@ -450,6 +485,22 @@ class CooperadosForm extends TPage
         $row5 = $this->form->addFields([new TLabel("Foto:", null, '14px', null, '100%'),$path_foto],[$bcontainer_66d0b3231ce4f]);
         $row5->layout = [' col-sm-2',' col-sm-10'];
 
+        $this->form->addContent([new TFormSeparator('Dados fiscais e societários', '#8694B0', '14', '#eee')]);
+        $fiscalRow = $this->form->addFields(
+            [new TLabel('CNPJ Técnico:', null, '14px', null, '100%'), $cnpj_tecnico],
+            [new TLabel('Cooperado PJ:', null, '14px', null, '100%'), $flg_cooperado_pj],
+            [new TLabel('CNPJ Cooperado:', null, '14px', null, '100%'), $cnpj_cooperado],
+            [new TLabel('Data cooperação PJ:', null, '14px', null, '100%'), $data_cooperacao_pj],
+            [new TLabel('Obrigatório emitir nota fiscal:', null, '14px', null, '100%'), $flg_obrigatorio_nf]
+        );
+        $fiscalRow->layout = [
+            'col-sm-6 col-md-4 col-xl',
+            'col-sm-6 col-md-4 col-xl',
+            'col-sm-6 col-md-4 col-xl',
+            'col-sm-6 col-md-4 col-xl',
+            'col-sm-6 col-md-4 col-xl-3',
+        ];
+
         $this->form->appendPage("Endereços");
         $row6 = $this->form->addFields([$enderecos_container]);
         $row6->layout = [' col-sm-12'];
@@ -550,6 +601,16 @@ class CooperadosForm extends TPage
             $object = new Cooperados(); // create an empty object 
 
             $data = $this->form->getData(); // get form data as array
+
+            $newCooperado = empty($data->id);
+            foreach (self::FISCAL_FIELD_DEFAULTS as $field => $default)
+            {
+                if ($data->$field === '')
+                {
+                    $data->$field = $newCooperado ? $default : null;
+                }
+            }
+
             $object->fromArray( (array) $data); // load the object with data
 
             $object->nome = ucwords(strtolower($object->nome));
@@ -700,6 +761,7 @@ class CooperadosForm extends TPage
             else
             {
                 $this->form->clear();
+                $this->form->setData((object) self::FISCAL_FIELD_DEFAULTS);
             }
         }
         catch (Exception $e) // in case of exception
@@ -737,6 +799,8 @@ class CooperadosForm extends TPage
 
     public function onShow($param = null)
     {
+        $this->form->setData((object) self::FISCAL_FIELD_DEFAULTS);
+
         $this->fieldList_66eb1c34654ed->addHeader();
         $this->fieldList_66eb1c34654ed->addDetail($this->default_item_fieldList_66eb1c34654ed);
 
