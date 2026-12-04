@@ -18,6 +18,14 @@
             <icon>far:circle fa-fw </icon>
             <action>CooperadosList#method=onShow</action>
           </menuitem>
+          <menuitem label="Competências de notas fiscais">
+            <icon>fas:calendar-alt fa-fw</icon>
+            <action>NfCompetenciasList#method=onShow</action>
+          </menuitem>
+          <menuitem label="Notas fiscais de cooperados">
+            <icon>fas:file-invoice fa-fw</icon>
+            <action>NfCooperadosList#method=onShow</action>
+          </menuitem>
           <menuitem label="Contatos dos cooperados">
             <icon>far:circle fa-fw </icon>
             <action>CooperadosContatosList#method=onShow</action>

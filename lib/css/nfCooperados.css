@@ -1,0 +1,578 @@
+.nf-cooperados,
+.nf-cooperados-dialog {
+    --nf-fundo: #fff;
+    --nf-superficie: #f6f8f8;
+    --nf-texto: #192828;
+    --nf-secundario: #536568;
+    --nf-borda: #dce5e4;
+    --nf-verde: #004e4c;
+    --nf-verde-forte: #003e3c;
+    --nf-verde-suave: #e8f4ef;
+    --nf-texto-botao: #fff;
+    --nf-alerta-fundo: #fff8e7;
+    --nf-alerta-texto: #6b4a06;
+    --nf-erro-fundo: #fff1f0;
+    --nf-erro-texto: #8a2822;
+    --nf-info-fundo: #edf4fb;
+    --nf-info-texto: #1d4a72;
+    color: var(--nf-texto);
+}
+
+.dark-mode :is(.nf-cooperados, .nf-cooperados-dialog),
+[data-bs-theme="dark"] :is(.nf-cooperados, .nf-cooperados-dialog) {
+    --nf-fundo: #202928;
+    --nf-superficie: #263332;
+    --nf-texto: #edf6f4;
+    --nf-secundario: #bdceca;
+    --nf-borda: #435653;
+    --nf-verde: #8ed5bf;
+    --nf-verde-forte: #a6e1cf;
+    --nf-verde-suave: #2b453e;
+    --nf-texto-botao: #142b26;
+    --nf-alerta-fundo: #433923;
+    --nf-alerta-texto: #ffdc8f;
+    --nf-erro-fundo: #4d2d29;
+    --nf-erro-texto: #ffc5bf;
+    --nf-info-fundo: #233547;
+    --nf-info-texto: #b9d8f5;
+    color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ Estrutura */
+
+.nf-cooperados {
+    width: 100%;
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.75rem);
+    background: var(--nf-fundo);
+    border-radius: .5rem;
+}
+
+.nf-cooperados .nf-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-bottom: .25rem;
+}
+
+.nf-cooperados .nf-cabecalho h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    line-height: 1.2;
+    font-weight: 700;
+    color: inherit;
+}
+
+.nf-cooperados .nf-cabecalho p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    margin: .4rem 0 0;
+    color: var(--nf-secundario);
+}
+
+.nf-cooperados .nf-cabecalho p strong {
+    color: var(--nf-texto);
+}
+
+.nf-cooperados .nf-cabecalho-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* --------------------------------------------------------------- Botões */
+
+:is(.nf-cooperados, .nf-cooperados-dialog) :is(.nf-botao-principal, .nf-botao-contorno, .nf-botao-neutro) {
+    padding: .5rem .8rem;
+    border-radius: .35rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-botao-principal {
+    background: var(--nf-verde);
+    border: 1px solid var(--nf-verde);
+    color: var(--nf-texto-botao);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-botao-principal:hover {
+    background: var(--nf-verde-forte);
+    border-color: var(--nf-verde-forte);
+    color: var(--nf-texto-botao);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) :is(.nf-botao-principal, .nf-botao-contorno, .nf-botao-neutro) i {
+    margin-right: .35rem;
+    color: inherit;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) :is(.nf-botao-contorno, .nf-botao-neutro) {
+    background: var(--nf-fundo);
+    border: 1px solid var(--nf-borda);
+    color: var(--nf-texto);
+}
+
+.nf-cooperados .nf-botao-contorno {
+    border-color: var(--nf-verde);
+    color: var(--nf-verde);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) :is(.nf-botao-contorno, .nf-botao-neutro):hover {
+    background: var(--nf-superficie);
+    color: var(--nf-texto);
+}
+
+/* ----------------------------------------------------------- Indicadores */
+
+.nf-cooperados .nf-indicadores {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.nf-cooperados .nf-indicador {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--nf-borda);
+    border-radius: .45rem;
+    min-width: 0;
+    background: var(--nf-fundo);
+    color: var(--nf-texto);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nf-cooperados .nf-indicador:hover {
+    border-color: var(--nf-verde);
+    color: var(--nf-texto);
+    text-decoration: none;
+}
+
+.nf-cooperados .nf-indicador-ativo {
+    border-color: var(--nf-verde);
+    background: var(--nf-verde-suave);
+    box-shadow: inset 0 0 0 1px var(--nf-verde);
+}
+
+.nf-cooperados .nf-indicador-rotulo {
+    display: block;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--nf-secundario);
+}
+
+.nf-cooperados .nf-indicador strong {
+    display: block;
+    margin-top: .3rem;
+    font-size: 1.65rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.nf-cooperados .nf-indicador-icone {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: 0 0 auto;
+    border-radius: .4rem;
+    background: var(--nf-superficie);
+    color: var(--nf-secundario);
+}
+
+.nf-cooperados :is(.nf-indicador-total, .nf-indicador-concluido) .nf-indicador-icone {
+    background: var(--nf-verde-suave);
+    color: var(--nf-verde);
+}
+
+.nf-cooperados .nf-indicador-pendente .nf-indicador-icone {
+    background: var(--nf-alerta-fundo);
+    color: var(--nf-alerta-texto);
+}
+
+.nf-cooperados .nf-indicador-entregue .nf-indicador-icone {
+    background: var(--nf-info-fundo);
+    color: var(--nf-info-texto);
+}
+
+.nf-cooperados .nf-indicador-correcao .nf-indicador-icone {
+    background: var(--nf-erro-fundo);
+    color: var(--nf-erro-texto);
+}
+
+/* ---------------------------------------------------- Progresso geral */
+
+.nf-cooperados .nf-progresso-geral {
+    display: grid;
+    gap: .45rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--nf-borda);
+    border-radius: .45rem;
+}
+
+.nf-cooperados .nf-progresso-texto {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.nf-cooperados .nf-progresso-texto span,
+.nf-cooperados .nf-progresso-geral small {
+    color: var(--nf-secundario);
+}
+
+.nf-cooperados .nf-progresso-geral progress {
+    appearance: none;
+    width: 100%;
+    height: .6rem;
+    accent-color: var(--nf-verde);
+    border: 0;
+    border-radius: 1rem;
+    background: var(--nf-borda);
+    overflow: hidden;
+}
+
+.nf-cooperados .nf-progresso-geral progress::-webkit-progress-bar { background: var(--nf-borda); }
+.nf-cooperados .nf-progresso-geral progress::-webkit-progress-value { background: var(--nf-verde); }
+.nf-cooperados .nf-progresso-geral progress::-moz-progress-bar { background: var(--nf-verde); }
+
+/* --------------------------------------------------- Filtros e formulários */
+
+.nf-cooperados .nf-listagem,
+.nf-cooperados .nf-filtros {
+    border: 1px solid var(--nf-borda);
+    border-radius: .45rem;
+}
+
+.nf-cooperados .nf-filtros,
+.nf-cooperados-dialog .ui-dialog-content,
+.nf-cooperados-dialog .ui-dialog-titlebar {
+    background: var(--nf-fundo);
+    color: var(--nf-texto);
+    box-shadow: none;
+}
+
+:is(.nf-cooperados .nf-filtros, .nf-cooperados-dialog .nf-form-modal) .card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    background: var(--nf-fundo);
+    border-color: var(--nf-borda);
+}
+
+:is(.nf-cooperados .nf-filtros, .nf-cooperados-dialog .nf-form-modal) :is(label, .tlabel) {
+    color: var(--nf-texto);
+}
+
+:is(.nf-cooperados .nf-filtros, .nf-cooperados-dialog .nf-form-modal) .form-control {
+    border-color: var(--nf-borda);
+    background-color: var(--nf-fundo);
+    color: var(--nf-texto);
+}
+
+/* --------------------------------------------------------------- Tabela */
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-tabela-rolagem {
+    overflow-x: auto;
+    border-radius: .45rem .45rem 0 0;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-tabela {
+    margin: 0;
+    color: var(--nf-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.nf-cooperados .nf-tabela {
+    min-width: 980px;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-tabela :is(th, td) {
+    padding: .65rem .5rem;
+    vertical-align: middle;
+    border-color: var(--nf-borda);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-tabela :is(th:first-child, td:first-child) {
+    padding-left: .9rem;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-tabela thead th {
+    background: var(--nf-superficie);
+    color: var(--nf-texto);
+    font-size: .79rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: normal;
+    border-top: 0;
+    border-bottom: 1px solid var(--nf-borda);
+}
+
+.nf-cooperados .nf-tabela thead th[aria-sort],
+.nf-cooperados .nf-tabela thead th[generator]:hover {
+    color: var(--nf-verde);
+}
+
+.nf-cooperados .nf-tabela th[aria-sort] .fa {
+    display: none;
+}
+
+.nf-cooperados .nf-tabela th[aria-sort="ascending"]::after {
+    content: " ↑";
+}
+
+.nf-cooperados .nf-tabela th[aria-sort="descending"]::after {
+    content: " ↓";
+}
+
+.nf-cooperados .nf-tabela tbody tr[data-nf-obrigacao] {
+    cursor: pointer;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-tabela tbody tr:hover,
+.nf-cooperados .nf-tabela tbody tr:focus-within {
+    background-color: var(--nf-superficie);
+    color: var(--nf-texto);
+}
+
+.nf-cooperados .nf-link-cooperado {
+    color: var(--nf-verde);
+    font-weight: 700;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-texto-secundario {
+    display: block;
+    color: var(--nf-secundario);
+    font-size: .8rem;
+}
+
+.nf-cooperados .nf-resumo-notas {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem;
+}
+
+/* --------------------------------------------------------------- Status */
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    border-radius: 1rem;
+    background: var(--nf-superficie);
+    color: var(--nf-secundario);
+    padding: .25rem .55rem;
+    font-size: .77rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-status::before {
+    content: "";
+    width: .4rem;
+    height: .4rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) :is(.nf-status-aberta, .nf-status-concluido) {
+    background: var(--nf-verde-suave);
+    color: var(--nf-verde);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-status-pendente {
+    background: var(--nf-alerta-fundo);
+    color: var(--nf-alerta-texto);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-status-entregue {
+    background: var(--nf-info-fundo);
+    color: var(--nf-info-texto);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-status-correcao {
+    background: var(--nf-erro-fundo);
+    color: var(--nf-erro-texto);
+}
+
+/* ---------------------------------------------------------------- Ações */
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-acoes {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    cursor: default;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-acao {
+    display: inline-grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    color: var(--nf-verde);
+    border: 1px solid var(--nf-borda);
+    border-radius: .35rem;
+    background: var(--nf-fundo);
+    text-decoration: none;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-acao:hover {
+    background: var(--nf-verde-suave);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) :is(a, th[tabindex], .nf-tabela-rolagem):focus-visible {
+    outline: 2px solid var(--nf-verde);
+    outline-offset: -2px;
+}
+
+.nf-cooperados .nf-indicador:focus-visible {
+    outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------- Paginação */
+
+.nf-cooperados .nf-paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: .75rem .9rem;
+    border-top: 1px solid var(--nf-borda);
+    color: var(--nf-secundario);
+}
+
+.nf-cooperados .nf-paginacao :is(.pagination, .tpagenavigation_resume) {
+    margin: 0;
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-lista-vazia {
+    text-align: center;
+    color: var(--nf-secundario);
+    margin: 0;
+    padding: 2rem 1rem;
+}
+
+/* --------------------------------------------------------------- Modais */
+
+.nf-cooperados-dialog {
+    max-width: calc(100vw - 1.5rem);
+}
+
+.nf-cooperados-dialog .nf-form-modal .card-footer {
+    justify-content: flex-end;
+}
+
+.nf-cooperados-dialog .nf-modal-secao {
+    width: 100%;
+    margin: 1rem 0 .5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--nf-texto);
+}
+
+.nf-cooperados-dialog .nf-resumo {
+    display: grid;
+    grid-template-columns: minmax(7rem, auto) 1fr;
+    gap: .4rem 1rem;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.nf-cooperados-dialog .nf-resumo dt {
+    color: var(--nf-secundario);
+    font-weight: 600;
+}
+
+.nf-cooperados-dialog .nf-resumo dd {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.nf-cooperados-dialog .nf-tabela-notas {
+    min-width: 760px;
+    border: 1px solid var(--nf-borda);
+}
+
+.nf-cooperados-dialog .nf-observacao {
+    max-width: 16rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.nf-cooperados-dialog .nf-historico {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 2px solid var(--nf-borda);
+}
+
+.nf-cooperados-dialog .nf-historico li {
+    padding: 0 0 .75rem .9rem;
+}
+
+.nf-cooperados-dialog .nf-historico strong {
+    display: block;
+    margin-top: .1rem;
+}
+
+.nf-cooperados-dialog .nf-historico p {
+    margin: .15rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------- Avisos */
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-aviso {
+    width: 100%;
+    margin: 0;
+    padding: .65rem .8rem;
+    border-radius: .35rem;
+    background: var(--nf-superficie);
+    color: var(--nf-texto);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-aviso-info {
+    background: var(--nf-info-fundo);
+    color: var(--nf-info-texto);
+}
+
+:is(.nf-cooperados, .nf-cooperados-dialog) .nf-aviso-warning {
+    background: var(--nf-alerta-fundo);
+    color: var(--nf-alerta-texto);
+}
+
+.nf-cooperados .nf-aviso-danger {
+    background: var(--nf-erro-fundo);
+    color: var(--nf-erro-texto);
+}
+
+/* ----------------------------------------------------------- Responsivo */
+
+@media (max-width: 1280px) {
+    .nf-cooperados .nf-indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 645px) {
+    .nf-cooperados .nf-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nf-cooperados .nf-cabecalho-acoes { width: 100%; }
+    .nf-cooperados .nf-cabecalho-acoes > * { flex: 1 1 auto; text-align: center; }
+    .nf-cooperados-dialog { left: .75rem !important; }
+}
