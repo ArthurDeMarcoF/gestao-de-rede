@@ -34,3 +34,21 @@ Router::group([
 });
 
 // Developer routes
+Router::group([
+    'prefix' => '/api'
+], function () {
+    Router::group([
+        'prefix' => 'nf_integracao'
+    ], function () {
+
+        // Routes
+        Router::get('/', 'ApiNfcooperadosController::index');
+        Router::get('/{id}', 'ApiNfcooperadosController::show');
+        Router::post('/', 'ApiNfcooperadosController::store');
+        Router::put('/{id}', 'ApiNfcooperadosController::update');
+        Router::delete('/{id}', 'ApiNfcooperadosController::destroy');
+        Router::post('/sincronizar', 'ApiNfcooperadosController::sincronizar');
+    });
+
+});
+
