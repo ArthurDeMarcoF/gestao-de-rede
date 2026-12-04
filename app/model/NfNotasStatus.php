@@ -86,32 +86,6 @@ class NfNotasStatus extends TRecord
         return implode(', ', $values);
     }
 
-    public function set_nf_notas_system_users_to_string($nf_notas_system_users_to_string)
-    {
-        if(is_array($nf_notas_system_users_to_string))
-        {
-            $values = SystemUsers::where('id', 'in', $nf_notas_system_users_to_string)->getIndexedArray('name', 'name');
-            $this->nf_notas_system_users_to_string = implode(', ', $values);
-        }
-        else
-        {
-            $this->nf_notas_system_users_to_string = $nf_notas_system_users_to_string;
-        }
-
-        $this->vdata['nf_notas_system_users_to_string'] = $this->nf_notas_system_users_to_string;
-    }
-
-    public function get_nf_notas_system_users_to_string()
-    {
-        if(!empty($this->nf_notas_system_users_to_string))
-        {
-            return $this->nf_notas_system_users_to_string;
-        }
-    
-        $values = NfNotas::where('nf_notas_status_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
-        return implode(', ', $values);
-    }
-
     
 }
 

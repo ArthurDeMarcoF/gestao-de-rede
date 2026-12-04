@@ -217,7 +217,7 @@ CREATE TABLE cooperados(
       flg_recolhe_inss char  (1)    DEFAULT 'N'  NOT NULL , 
       path_foto varchar(3000)   , 
       contabilidade varchar  (150)   , 
-      flg_obrigatorio_nf char  (1)    DEFAULT 'N' , 
+      flg_obrigatorio_nf char  (1)    DEFAULT 'S' , 
       flg_envio_dados char  (1)   , 
       cnpj_tecnico varchar  (18)   , 
       dt_desfiliacao date   , 
@@ -754,19 +754,19 @@ CREATE TABLE medicos_pf_movimentacoes(
 
 CREATE TABLE nf_competencias( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nf_competencias_status_id number(10)    DEFAULT 1  NOT NULL , 
       competencia date    NOT NULL , 
       data_limite date    NOT NULL , 
-      data_encerramento timestamp(0)    DEFAULT NULL , 
+      data_encerramento timestamp(0)   , 
       observacao varchar(3000)   , 
       system_users_id number(10)    NOT NULL , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE nf_competencias_status( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nome varchar  (50)    NOT NULL , 
       cor varchar  (7)    NOT NULL , 
@@ -774,20 +774,20 @@ CREATE TABLE nf_competencias_status(
 
 CREATE TABLE nf_cooperados( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nf_competencias_id number(10)    NOT NULL , 
       nf_cooperados_status_id number(10)    DEFAULT 1  NOT NULL , 
       cooperados_id number(10)    NOT NULL , 
-      data_entrega timestamp(0)    DEFAULT NULL , 
-      data_conclusao timestamp(0)    DEFAULT NULL , 
+      data_entrega timestamp(0)   , 
+      data_conclusao timestamp(0)   , 
       system_users_id number(10)   , 
       observacao varchar(3000)   , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE nf_cooperados_status( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nome varchar  (50)    NOT NULL , 
       cor varchar  (7)    NOT NULL , 
@@ -795,11 +795,11 @@ CREATE TABLE nf_cooperados_status(
 
 CREATE TABLE nf_historico( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nf_competencias_id number(10)    NOT NULL , 
-      nf_cooperados_id number(10)    DEFAULT NULL , 
-      nf_notas_id number(10)    DEFAULT NULL , 
+      nf_cooperados_id number(10)   , 
+      nf_notas_id number(10)   , 
       system_users_id number(10)   , 
       acao varchar  (50)    NOT NULL , 
       origem varchar  (20)    NOT NULL , 
@@ -808,7 +808,7 @@ CREATE TABLE nf_historico(
 
 CREATE TABLE nf_notas( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nf_cooperados_id number(10)    NOT NULL , 
       nf_notas_status_id number(10)    DEFAULT 1  NOT NULL , 
@@ -820,16 +820,16 @@ CREATE TABLE nf_notas(
       hash_sha256 char  (64)    NOT NULL , 
       tamanho_bytes bigint    NOT NULL , 
       data_envio timestamp(0)    NOT NULL , 
-      data_recebimento timestamp(0)    DEFAULT CURRENT_TIMESTAMP  NOT NULL , 
-      data_confirmacao_portal timestamp(0)    DEFAULT NULL , 
-      data_validacao timestamp(0)    DEFAULT NULL , 
+      data_recebimento timestamp(0)    NOT NULL , 
+      data_confirmacao_portal timestamp(0)   , 
+      data_validacao timestamp(0)   , 
       observacao varchar(3000)   , 
       system_users_id number(10)   , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE nf_notas_status( 
       id number(10)    NOT NULL , 
-      data_criacao timestamp(0)    NOT NULL , 
+      data_criacao timestamp(0)   , 
       data_alteracao timestamp(0)   , 
       nome varchar  (50)    NOT NULL , 
       cor varchar  (7)    NOT NULL , 

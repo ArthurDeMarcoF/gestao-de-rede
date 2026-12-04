@@ -754,19 +754,19 @@ CREATE TABLE medicos_pf_movimentacoes(
 
 CREATE TABLE nf_competencias( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nf_competencias_status_id` int   NOT NULL    DEFAULT 1, 
       `competencia` date   NOT NULL  , 
       `data_limite` date   NOT NULL  , 
-      `data_encerramento` datetime     DEFAULT NULL, 
+      `data_encerramento` datetime   , 
       `observacao` text   , 
       `system_users_id` int   NOT NULL  , 
  PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
 
 CREATE TABLE nf_competencias_status( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nome` varchar  (50)   NOT NULL  , 
       `cor` varchar  (7)   NOT NULL  , 
@@ -774,20 +774,20 @@ CREATE TABLE nf_competencias_status(
 
 CREATE TABLE nf_cooperados( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nf_competencias_id` int   NOT NULL  , 
       `nf_cooperados_status_id` int   NOT NULL    DEFAULT 1, 
       `cooperados_id` int   NOT NULL  , 
-      `data_entrega` datetime     DEFAULT NULL, 
-      `data_conclusao` datetime     DEFAULT NULL, 
+      `data_entrega` datetime   , 
+      `data_conclusao` datetime   , 
       `system_users_id` int   , 
       `observacao` text   , 
  PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
 
 CREATE TABLE nf_cooperados_status( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nome` varchar  (50)   NOT NULL  , 
       `cor` varchar  (7)   NOT NULL  , 
@@ -795,11 +795,11 @@ CREATE TABLE nf_cooperados_status(
 
 CREATE TABLE nf_historico( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nf_competencias_id` int   NOT NULL  , 
-      `nf_cooperados_id` int     DEFAULT NULL, 
-      `nf_notas_id` int     DEFAULT NULL, 
+      `nf_cooperados_id` int   , 
+      `nf_notas_id` int   , 
       `system_users_id` int   , 
       `acao` varchar  (50)   NOT NULL  , 
       `origem` varchar  (20)   NOT NULL  , 
@@ -808,7 +808,7 @@ CREATE TABLE nf_historico(
 
 CREATE TABLE nf_notas( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nf_cooperados_id` int   NOT NULL  , 
       `nf_notas_status_id` int   NOT NULL    DEFAULT 1, 
@@ -820,16 +820,16 @@ CREATE TABLE nf_notas(
       `hash_sha256` char  (64)   NOT NULL  , 
       `tamanho_bytes` bigint   NOT NULL  , 
       `data_envio` datetime   NOT NULL  , 
-      `data_recebimento` datetime   NOT NULL    DEFAULT CURRENT_TIMESTAMP, 
-      `data_confirmacao_portal` datetime     DEFAULT NULL, 
-      `data_validacao` datetime     DEFAULT NULL, 
+      `data_recebimento` datetime   NOT NULL  , 
+      `data_confirmacao_portal` datetime   , 
+      `data_validacao` datetime   , 
       `observacao` text   , 
       `system_users_id` int   , 
  PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci; 
 
 CREATE TABLE nf_notas_status( 
       `id`  INT  AUTO_INCREMENT    NOT NULL  , 
-      `data_criacao` datetime   NOT NULL  , 
+      `data_criacao` datetime   , 
       `data_alteracao` datetime   , 
       `nome` varchar  (50)   NOT NULL  , 
       `cor` varchar  (7)   NOT NULL  , 

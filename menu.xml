@@ -18,14 +18,6 @@
             <icon>far:circle fa-fw </icon>
             <action>CooperadosList#method=onShow</action>
           </menuitem>
-          <menuitem label="Competências de notas fiscais">
-            <icon>fas:calendar-alt fa-fw</icon>
-            <action>NfCompetenciasList#method=onShow</action>
-          </menuitem>
-          <menuitem label="Notas fiscais de cooperados">
-            <icon>fas:file-invoice fa-fw</icon>
-            <action>NfCooperadosList#method=onShow</action>
-          </menuitem>
           <menuitem label="Contatos dos cooperados">
             <icon>far:circle fa-fw </icon>
             <action>CooperadosContatosList#method=onShow</action>
@@ -294,6 +286,19 @@
       <menuitem label="Labels de email">
         <icon>far:circle fa-fw </icon>
         <action>LabelEmailList#method=onShow</action>
+      </menuitem>
+    </menu>
+  </menuitem>
+  <menuitem label="NF-e">
+    <icon>far:file-alt fa-fw </icon>
+    <menu>
+      <menuitem label="Competências ">
+        <icon>far:circle fa-fw </icon>
+        <action>NfCompetenciasList#method=onShow</action>
+      </menuitem>
+      <menuitem label="NF-e Cooperados">
+        <icon>far:circle fa-fw </icon>
+        <action>NfCooperadosList#method=onShow</action>
       </menuitem>
     </menu>
   </menuitem>

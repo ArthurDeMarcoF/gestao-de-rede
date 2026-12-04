@@ -12,7 +12,6 @@ class NfCooperados extends TRecord
     private NfCompetencias $nf_competencias;
     private NfCooperadosStatus $nf_cooperados_status;
     private Cooperados $cooperados;
-    private SystemUsers $system_users;
 
     
 
@@ -112,32 +111,6 @@ class NfCooperados extends TRecord
         // returns the associated object
         return $this->cooperados;
     }
-    /**
-     * Method set_system_users
-     * Sample of usage: $var->system_users = $object;
-     * @param $object Instance of SystemUsers
-     */
-    public function set_system_users(SystemUsers $object)
-    {
-        $this->system_users = $object;
-        $this->system_users_id = $object->id;
-    }
-
-    /**
-     * Method get_system_users
-     * Sample of usage: $var->system_users->attribute;
-     * @returns SystemUsers instance
-     */
-    public function get_system_users()
-    {
-    
-        // loads the associated object
-        if (empty($this->system_users))
-            $this->system_users = new SystemUsers($this->system_users_id);
-    
-        // returns the associated object
-        return $this->system_users;
-    }
 
     /**
      * Method getNfNotass
@@ -207,32 +180,6 @@ class NfCooperados extends TRecord
         }
     
         $values = NfNotas::where('nf_cooperados_id', '=', $this->id)->getIndexedArray('nf_notas_status_id','{nf_notas_status->id}');
-        return implode(', ', $values);
-    }
-
-    public function set_nf_notas_system_users_to_string($nf_notas_system_users_to_string)
-    {
-        if(is_array($nf_notas_system_users_to_string))
-        {
-            $values = SystemUsers::where('id', 'in', $nf_notas_system_users_to_string)->getIndexedArray('name', 'name');
-            $this->nf_notas_system_users_to_string = implode(', ', $values);
-        }
-        else
-        {
-            $this->nf_notas_system_users_to_string = $nf_notas_system_users_to_string;
-        }
-
-        $this->vdata['nf_notas_system_users_to_string'] = $this->nf_notas_system_users_to_string;
-    }
-
-    public function get_nf_notas_system_users_to_string()
-    {
-        if(!empty($this->nf_notas_system_users_to_string))
-        {
-            return $this->nf_notas_system_users_to_string;
-        }
-    
-        $values = NfNotas::where('nf_cooperados_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
         return implode(', ', $values);
     }
 
@@ -311,32 +258,6 @@ class NfCooperados extends TRecord
         }
     
         $values = NfHistorico::where('nf_cooperados_id', '=', $this->id)->getIndexedArray('nf_notas_id','{nf_notas->id}');
-        return implode(', ', $values);
-    }
-
-    public function set_nf_historico_system_users_to_string($nf_historico_system_users_to_string)
-    {
-        if(is_array($nf_historico_system_users_to_string))
-        {
-            $values = SystemUsers::where('id', 'in', $nf_historico_system_users_to_string)->getIndexedArray('name', 'name');
-            $this->nf_historico_system_users_to_string = implode(', ', $values);
-        }
-        else
-        {
-            $this->nf_historico_system_users_to_string = $nf_historico_system_users_to_string;
-        }
-
-        $this->vdata['nf_historico_system_users_to_string'] = $this->nf_historico_system_users_to_string;
-    }
-
-    public function get_nf_historico_system_users_to_string()
-    {
-        if(!empty($this->nf_historico_system_users_to_string))
-        {
-            return $this->nf_historico_system_users_to_string;
-        }
-    
-        $values = NfHistorico::where('nf_cooperados_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
         return implode(', ', $values);
     }
 

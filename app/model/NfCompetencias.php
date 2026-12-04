@@ -10,7 +10,6 @@ class NfCompetencias extends TRecord
     const UPDATEDAT  = 'data_alteracao';
 
     private NfCompetenciasStatus $nf_competencias_status;
-    private SystemUsers $system_users;
 
     
 
@@ -56,32 +55,6 @@ class NfCompetencias extends TRecord
     
         // returns the associated object
         return $this->nf_competencias_status;
-    }
-    /**
-     * Method set_system_users
-     * Sample of usage: $var->system_users = $object;
-     * @param $object Instance of SystemUsers
-     */
-    public function set_system_users(SystemUsers $object)
-    {
-        $this->system_users = $object;
-        $this->system_users_id = $object->id;
-    }
-
-    /**
-     * Method get_system_users
-     * Sample of usage: $var->system_users->attribute;
-     * @returns SystemUsers instance
-     */
-    public function get_system_users()
-    {
-    
-        // loads the associated object
-        if (empty($this->system_users))
-            $this->system_users = new SystemUsers($this->system_users_id);
-    
-        // returns the associated object
-        return $this->system_users;
     }
 
     /**
@@ -181,32 +154,6 @@ class NfCompetencias extends TRecord
         return implode(', ', $values);
     }
 
-    public function set_nf_cooperados_system_users_to_string($nf_cooperados_system_users_to_string)
-    {
-        if(is_array($nf_cooperados_system_users_to_string))
-        {
-            $values = SystemUsers::where('id', 'in', $nf_cooperados_system_users_to_string)->getIndexedArray('name', 'name');
-            $this->nf_cooperados_system_users_to_string = implode(', ', $values);
-        }
-        else
-        {
-            $this->nf_cooperados_system_users_to_string = $nf_cooperados_system_users_to_string;
-        }
-
-        $this->vdata['nf_cooperados_system_users_to_string'] = $this->nf_cooperados_system_users_to_string;
-    }
-
-    public function get_nf_cooperados_system_users_to_string()
-    {
-        if(!empty($this->nf_cooperados_system_users_to_string))
-        {
-            return $this->nf_cooperados_system_users_to_string;
-        }
-    
-        $values = NfCooperados::where('nf_competencias_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
-        return implode(', ', $values);
-    }
-
     public function set_nf_historico_nf_competencias_to_string($nf_historico_nf_competencias_to_string)
     {
         if(is_array($nf_historico_nf_competencias_to_string))
@@ -282,32 +229,6 @@ class NfCompetencias extends TRecord
         }
     
         $values = NfHistorico::where('nf_competencias_id', '=', $this->id)->getIndexedArray('nf_notas_id','{nf_notas->id}');
-        return implode(', ', $values);
-    }
-
-    public function set_nf_historico_system_users_to_string($nf_historico_system_users_to_string)
-    {
-        if(is_array($nf_historico_system_users_to_string))
-        {
-            $values = SystemUsers::where('id', 'in', $nf_historico_system_users_to_string)->getIndexedArray('name', 'name');
-            $this->nf_historico_system_users_to_string = implode(', ', $values);
-        }
-        else
-        {
-            $this->nf_historico_system_users_to_string = $nf_historico_system_users_to_string;
-        }
-
-        $this->vdata['nf_historico_system_users_to_string'] = $this->nf_historico_system_users_to_string;
-    }
-
-    public function get_nf_historico_system_users_to_string()
-    {
-        if(!empty($this->nf_historico_system_users_to_string))
-        {
-            return $this->nf_historico_system_users_to_string;
-        }
-    
-        $values = NfHistorico::where('nf_competencias_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
         return implode(', ', $values);
     }
 

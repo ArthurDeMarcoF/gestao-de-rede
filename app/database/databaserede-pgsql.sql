@@ -217,7 +217,7 @@ CREATE TABLE cooperados(
       flg_recolhe_inss char  (1)   NOT NULL    DEFAULT 'N', 
       path_foto text   , 
       contabilidade varchar  (150)   , 
-      flg_obrigatorio_nf char  (1)     DEFAULT 'N', 
+      flg_obrigatorio_nf char  (1)     DEFAULT 'S', 
       flg_envio_dados char  (1)   , 
       cnpj_tecnico varchar  (18)   , 
       dt_desfiliacao date   , 
@@ -754,19 +754,19 @@ CREATE TABLE medicos_pf_movimentacoes(
 
 CREATE TABLE nf_competencias( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nf_competencias_status_id integer   NOT NULL    DEFAULT 1, 
       competencia date   NOT NULL  , 
       data_limite date   NOT NULL  , 
-      data_encerramento timestamp     DEFAULT NULL, 
+      data_encerramento timestamp   , 
       observacao text   , 
       system_users_id integer   NOT NULL  , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE nf_competencias_status( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nome varchar  (50)   NOT NULL  , 
       cor varchar  (7)   NOT NULL  , 
@@ -774,20 +774,20 @@ CREATE TABLE nf_competencias_status(
 
 CREATE TABLE nf_cooperados( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nf_competencias_id integer   NOT NULL  , 
       nf_cooperados_status_id integer   NOT NULL    DEFAULT 1, 
       cooperados_id integer   NOT NULL  , 
-      data_entrega timestamp     DEFAULT NULL, 
-      data_conclusao timestamp     DEFAULT NULL, 
+      data_entrega timestamp   , 
+      data_conclusao timestamp   , 
       system_users_id integer   , 
       observacao text   , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE nf_cooperados_status( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nome varchar  (50)   NOT NULL  , 
       cor varchar  (7)   NOT NULL  , 
@@ -795,11 +795,11 @@ CREATE TABLE nf_cooperados_status(
 
 CREATE TABLE nf_historico( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nf_competencias_id integer   NOT NULL  , 
-      nf_cooperados_id integer     DEFAULT NULL, 
-      nf_notas_id integer     DEFAULT NULL, 
+      nf_cooperados_id integer   , 
+      nf_notas_id integer   , 
       system_users_id integer   , 
       acao varchar  (50)   NOT NULL  , 
       origem varchar  (20)   NOT NULL  , 
@@ -808,7 +808,7 @@ CREATE TABLE nf_historico(
 
 CREATE TABLE nf_notas( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nf_cooperados_id integer   NOT NULL  , 
       nf_notas_status_id integer   NOT NULL    DEFAULT 1, 
@@ -820,16 +820,16 @@ CREATE TABLE nf_notas(
       hash_sha256 char  (64)   NOT NULL  , 
       tamanho_bytes bigint   NOT NULL  , 
       data_envio timestamp   NOT NULL  , 
-      data_recebimento timestamp   NOT NULL    DEFAULT CURRENT_TIMESTAMP, 
-      data_confirmacao_portal timestamp     DEFAULT NULL, 
-      data_validacao timestamp     DEFAULT NULL, 
+      data_recebimento timestamp   NOT NULL  , 
+      data_confirmacao_portal timestamp   , 
+      data_validacao timestamp   , 
       observacao text   , 
       system_users_id integer   , 
  PRIMARY KEY (id)) ; 
 
 CREATE TABLE nf_notas_status( 
       id  SERIAL    NOT NULL  , 
-      data_criacao timestamp   NOT NULL  , 
+      data_criacao timestamp   , 
       data_alteracao timestamp   , 
       nome varchar  (50)   NOT NULL  , 
       cor varchar  (7)   NOT NULL  , 
@@ -1311,18 +1311,14 @@ CREATE index idx_medicos_pf_especialidades_especialidades_id on medicos_pf_espec
 CREATE index idx_medicos_pf_especialidades_medicos_pf_id on medicos_pf_especialidades(medicos_pf_id); 
 CREATE index idx_medicos_pf_movimentacoes_medicos_pf_id on medicos_pf_movimentacoes(medicos_pf_id); 
 CREATE index idx_nf_competencias_nf_competencias_status_id on nf_competencias(nf_competencias_status_id); 
-CREATE index idx_nf_competencias_system_users_id on nf_competencias(system_users_id); 
 CREATE index idx_nf_cooperados_nf_competencias_id on nf_cooperados(nf_competencias_id); 
 CREATE index idx_nf_cooperados_nf_cooperados_status_id on nf_cooperados(nf_cooperados_status_id); 
 CREATE index idx_nf_cooperados_cooperados_id on nf_cooperados(cooperados_id); 
-CREATE index idx_nf_cooperados_system_users_id on nf_cooperados(system_users_id); 
 CREATE index idx_nf_historico_nf_competencias_id on nf_historico(nf_competencias_id); 
 CREATE index idx_nf_historico_nf_cooperados_id on nf_historico(nf_cooperados_id); 
 CREATE index idx_nf_historico_nf_notas_id on nf_historico(nf_notas_id); 
-CREATE index idx_nf_historico_system_users_id on nf_historico(system_users_id); 
 CREATE index idx_nf_notas_nf_cooperados_id on nf_notas(nf_cooperados_id); 
 CREATE index idx_nf_notas_nf_notas_status_id on nf_notas(nf_notas_status_id); 
-CREATE index idx_nf_notas_system_users_id on nf_notas(system_users_id); 
 CREATE index idx_parametro_dominio_id on parametro(dominio_id); 
 CREATE index idx_relatorio_parametro_relatorio_id on relatorio_parametro(relatorio_id); 
 CREATE index idx_system_group_program_system_program_id on system_group_program(system_program_id); 

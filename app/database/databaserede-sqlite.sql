@@ -238,7 +238,7 @@ CREATE TABLE cooperados(
       flg_recolhe_inss char  (1)   NOT NULL    DEFAULT 'N', 
       path_foto text   , 
       contabilidade varchar  (150)   , 
-      flg_obrigatorio_nf char  (1)     DEFAULT 'N', 
+      flg_obrigatorio_nf char  (1)     DEFAULT 'S', 
       flg_envio_dados char  (1)   , 
       cnpj_tecnico varchar  (18)   , 
       dt_desfiliacao date   , 
@@ -835,7 +835,7 @@ FOREIGN KEY(medicos_pf_id) REFERENCES medicos_pf(id)) ;
 
 CREATE TABLE nf_competencias( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nf_competencias_status_id int   NOT NULL    DEFAULT 1, 
       competencia date   NOT NULL  , 
@@ -848,7 +848,7 @@ FOREIGN KEY(nf_competencias_status_id) REFERENCES nf_competencias_status(id)) ;
 
 CREATE TABLE nf_competencias_status( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nome varchar  (50)   NOT NULL  , 
       cor varchar  (7)   NOT NULL  , 
@@ -856,7 +856,7 @@ CREATE TABLE nf_competencias_status(
 
 CREATE TABLE nf_cooperados( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nf_competencias_id int   NOT NULL  , 
       nf_cooperados_status_id int   NOT NULL    DEFAULT 1, 
@@ -872,7 +872,7 @@ FOREIGN KEY(cooperados_id) REFERENCES cooperados(id)) ;
 
 CREATE TABLE nf_cooperados_status( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nome varchar  (50)   NOT NULL  , 
       cor varchar  (7)   NOT NULL  , 
@@ -880,11 +880,11 @@ CREATE TABLE nf_cooperados_status(
 
 CREATE TABLE nf_historico( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nf_competencias_id int   NOT NULL  , 
-      nf_cooperados_id int     DEFAULT NULL, 
-      nf_notas_id int     DEFAULT NULL, 
+      nf_cooperados_id int   , 
+      nf_notas_id int   , 
       system_users_id int   , 
       acao varchar  (50)   NOT NULL  , 
       origem varchar  (20)   NOT NULL  , 
@@ -896,7 +896,7 @@ FOREIGN KEY(nf_notas_id) REFERENCES nf_notas(id)) ;
 
 CREATE TABLE nf_notas( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nf_cooperados_id int   NOT NULL  , 
       nf_notas_status_id int   NOT NULL    DEFAULT 1, 
@@ -919,7 +919,7 @@ FOREIGN KEY(nf_notas_status_id) REFERENCES nf_notas_status(id)) ;
 
 CREATE TABLE nf_notas_status( 
       id  INTEGER    NOT NULL  , 
-      data_criacao datetime   NOT NULL  , 
+      data_criacao datetime   , 
       data_alteracao datetime   , 
       nome varchar  (50)   NOT NULL  , 
       cor varchar  (7)   NOT NULL  , 

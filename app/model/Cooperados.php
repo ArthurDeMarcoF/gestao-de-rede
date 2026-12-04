@@ -763,32 +763,6 @@ class Cooperados extends TRecord
         return implode(', ', $values);
     }
 
-    public function set_nf_cooperados_system_users_to_string($nf_cooperados_system_users_to_string)
-    {
-        if(is_array($nf_cooperados_system_users_to_string))
-        {
-            $values = SystemUsers::where('id', 'in', $nf_cooperados_system_users_to_string)->getIndexedArray('name', 'name');
-            $this->nf_cooperados_system_users_to_string = implode(', ', $values);
-        }
-        else
-        {
-            $this->nf_cooperados_system_users_to_string = $nf_cooperados_system_users_to_string;
-        }
-
-        $this->vdata['nf_cooperados_system_users_to_string'] = $this->nf_cooperados_system_users_to_string;
-    }
-
-    public function get_nf_cooperados_system_users_to_string()
-    {
-        if(!empty($this->nf_cooperados_system_users_to_string))
-        {
-            return $this->nf_cooperados_system_users_to_string;
-        }
-    
-        $values = NfCooperados::where('cooperados_id', '=', $this->id)->getIndexedArray('system_users_id','{system_users->name}');
-        return implode(', ', $values);
-    }
-
     public function set_cooperados_secretaria_cooperados_to_string($cooperados_secretaria_cooperados_to_string)
     {
         if(is_array($cooperados_secretaria_cooperados_to_string))

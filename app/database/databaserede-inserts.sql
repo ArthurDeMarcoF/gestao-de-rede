@@ -227,23 +227,3 @@ INSERT INTO tipos_documentacoes (id,data_criacao,data_alteracao,tipo_documento) 
 INSERT INTO tipos_documentacoes (id,data_criacao,data_alteracao,tipo_documento) VALUES (3,'2025-02-21',null,'Termos'); 
 
 INSERT INTO tipos_enderecos (id,data_criacao,tipo_endereco) VALUES (1,'2025-02-21','Importação'); 
-
-INSERT INTO nf_competencias_status (id,data_criacao,data_alteracao,nome,cor) VALUES (1,'2026-12-04',null,'Aberta','#004e4c'); 
-
-INSERT INTO nf_competencias_status (id,data_criacao,data_alteracao,nome,cor) VALUES (2,'2026-12-04',null,'Encerrada','#536568'); 
-
-INSERT INTO nf_cooperados_status (id,data_criacao,data_alteracao,nome,cor) VALUES (1,'2026-12-04',null,'Pendente','#6b4a06'); 
-
-INSERT INTO nf_cooperados_status (id,data_criacao,data_alteracao,nome,cor) VALUES (2,'2026-12-04',null,'Entregue','#1d4a72'); 
-
-INSERT INTO nf_cooperados_status (id,data_criacao,data_alteracao,nome,cor) VALUES (3,'2026-12-04',null,'Concluído','#004e4c'); 
-
-INSERT INTO nf_cooperados_status (id,data_criacao,data_alteracao,nome,cor) VALUES (4,'2026-12-04',null,'Correção necessária','#8a2822'); 
-
-INSERT INTO nf_cooperados_status (id,data_criacao,data_alteracao,nome,cor) VALUES (5,'2026-12-04',null,'Dispensado','#536568'); 
-
-INSERT INTO nf_notas_status (id,data_criacao,data_alteracao,nome,cor) VALUES (1,'2026-12-04',null,'Pendente de validação','#6b4a06'); 
-
-INSERT INTO nf_notas_status (id,data_criacao,data_alteracao,nome,cor) VALUES (2,'2026-12-04',null,'Aprovada','#004e4c'); 
-
-INSERT INTO nf_notas_status (id,data_criacao,data_alteracao,nome,cor) VALUES (3,'2026-12-04',null,'Rejeitada','#8a2822'); 

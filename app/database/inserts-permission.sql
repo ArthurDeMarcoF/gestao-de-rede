@@ -70,6 +70,8 @@ INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'ContratoList'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Acordos', 'AcordoList');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'AcordoList'));
+INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de documentações', 'DocumentacoesCortinaForm');
+INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'DocumentacoesCortinaForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de dados bancários do credenciado', 'CredenciadosDadosBancariosCortinaForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CredenciadosDadosBancariosCortinaForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de endereços de médicos PF', 'MedicosPfEnderecosForm');
@@ -170,14 +172,14 @@ INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CooperadosMovimentacoesForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cooperados movimentações', 'CooperadosMovimentacoesList');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CooperadosMovimentacoesList'));
+INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de cooperados', 'CooperadosForm');
+INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CooperadosForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de categoria responsável', 'CategoriaResponsavelForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CategoriaResponsavelForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de beneficios', 'BeneficiosForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'BeneficiosForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de tipos de contatos', 'TiposContatosForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'TiposContatosForm'));
-INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de cooperados', 'CooperadosForm');
-INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CooperadosForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de consultórios de especialidades', 'MedicosPfForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'MedicosPfForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Dados bancários dos cooperados', 'CooperadosDadosBancariosCortinaList');
@@ -258,8 +260,6 @@ INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CredenciadosEnderecosForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de especialidades dos credenciados', 'CredenciadosEspecialidadesForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'CredenciadosEspecialidadesForm'));
-INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de documentações', 'DocumentacoesCortinaForm');
-INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'DocumentacoesCortinaForm'));
 INSERT INTO system_group (id, name, uuid) VALUES( (SELECT max(g.id) + 1 FROM system_group g) , 'Configurações', '403bf1f5-537f-43f3-a711-cc5a0f3ce9e9');
 INSERT INTO system_user_group (id, system_group_id, system_user_id) VALUES((SELECT max(ug.id) + 1 FROM system_user_group ug), (SELECT max(g.id) FROM system_group g), 1);
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Documentações padrão dos cooperados', 'DocumentacoesPadraoCooperadosList');
@@ -286,6 +286,8 @@ INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'ArquivosList'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Status dos Documentos', 'ArquivosStatusList');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'ArquivosStatusList'));
+INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Dados JOB', 'JobFormView');
+INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'JobFormView'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Log importação capital social', 'LogImportCapitalSimpleList');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'LogImportCapitalSimpleList'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de arquivos status', 'ArquivosStatusForm');
@@ -296,8 +298,12 @@ INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'ArquivosCooperadoForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Cadastro de arquivos', 'ArquivosForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'ArquivosForm'));
-INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Dados JOB', 'JobFormView');
-INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'JobFormView'));
+INSERT INTO system_group (id, name, uuid) VALUES( (SELECT max(g.id) + 1 FROM system_group g) , 'NF-e', '80fc4374-ecb5-4c94-b659-6acd6da6f914');
+INSERT INTO system_user_group (id, system_group_id, system_user_id) VALUES((SELECT max(ug.id) + 1 FROM system_user_group ug), (SELECT max(g.id) FROM system_group g), 1);
+INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Competências ', 'NfCompetenciasList');
+INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'NfCompetenciasList'));
+INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'NF-e Cooperados', 'NfCooperadosList');
+INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'NfCooperadosList'));
 INSERT INTO system_group (id, name, uuid) VALUES( (SELECT max(g.id) + 1 FROM system_group g) , 'Parâmetros', 'cbaa2ac9-7c99-415f-b302-307888ec4aa7');
 INSERT INTO system_user_group (id, system_group_id, system_user_id) VALUES((SELECT max(ug.id) + 1 FROM system_user_group ug), (SELECT max(g.id) FROM system_group g), 1);
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Jobs', 'VJobList');
@@ -372,40 +378,3 @@ INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'LabelEmailForm'));
 INSERT INTO system_program (id, name, controller) VALUES( (SELECT max(p.id) + 1 FROM system_program p) , 'Teste de template', 'TesteTemplateEmailForm');
 INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES( (SELECT max(gp.id) + 1 FROM system_group_program gp), (SELECT max(g.id) FROM system_group g) , (SELECT max(p.id) FROM system_program p where p.controller = 'TesteTemplateEmailForm'));
-
--- Competências de notas fiscais. Liberação inicial para o grupo Admin.
-INSERT INTO system_program (id, name, controller, actions)
-SELECT ids.next_id, 'Competências de notas fiscais', 'NfCompetenciasList',
-       '[{"name":"Abrir competência","action":"onAbrir"},{"name":"Encerrar competência","action":"onEncerrar"},{"name":"Encerrar com pendências","action":"onEncerrarComPendencias"},{"name":"Reabrir competência","action":"onReabrir"}]'
-FROM (SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM system_program) ids
-WHERE NOT EXISTS (SELECT 1 FROM system_program WHERE controller = 'NfCompetenciasList');
-
-INSERT INTO system_group_program (id, system_group_id, system_program_id, actions)
-SELECT ids.next_id, g.id, p.id, '["onAbrir","onEncerrar","onEncerrarComPendencias","onReabrir"]'
-FROM system_program p
-JOIN system_group g ON g.id = 1
-CROSS JOIN (SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM system_group_program) ids
-WHERE p.controller = 'NfCompetenciasList'
-  AND NOT EXISTS (
-      SELECT 1 FROM system_group_program gp
-      WHERE gp.system_group_id = g.id AND gp.system_program_id = p.id
-  );
-
--- Notas fiscais de cooperados (acompanhamento e conferência). Liberação inicial para o grupo Admin.
--- As ações listadas ficam bloqueadas para os grupos que não as recebam em system_group_program.actions.
-INSERT INTO system_program (id, name, controller, actions)
-SELECT ids.next_id, 'Notas fiscais de cooperados', 'NfCooperadosList',
-       '[{"name":"Incluir cooperado na competência","action":"onIncluirCooperado"},{"name":"Dispensar obrigação","action":"onDispensarObrigacao"},{"name":"Aprovar nota","action":"onAprovarNota"},{"name":"Rejeitar nota","action":"onRejeitarNota"},{"name":"Vincular nota substituta","action":"onVincularSubstituta"},{"name":"Concluir obrigação","action":"onConcluirObrigacao"},{"name":"Reabrir obrigação","action":"onReabrirObrigacao"},{"name":"Registrar recebimento de nota","action":"onRegistrarRecebimento"}]'
-FROM (SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM system_program) ids
-WHERE NOT EXISTS (SELECT 1 FROM system_program WHERE controller = 'NfCooperadosList');
-
-INSERT INTO system_group_program (id, system_group_id, system_program_id, actions)
-SELECT ids.next_id, g.id, p.id, '["onIncluirCooperado","onDispensarObrigacao","onAprovarNota","onRejeitarNota","onVincularSubstituta","onConcluirObrigacao","onReabrirObrigacao","onRegistrarRecebimento"]'
-FROM system_program p
-JOIN system_group g ON g.id = 1
-CROSS JOIN (SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM system_group_program) ids
-WHERE p.controller = 'NfCooperadosList'
-  AND NOT EXISTS (
-      SELECT 1 FROM system_group_program gp
-      WHERE gp.system_group_id = g.id AND gp.system_program_id = p.id
-  );

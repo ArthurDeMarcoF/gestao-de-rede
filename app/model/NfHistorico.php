@@ -12,7 +12,6 @@ class NfHistorico extends TRecord
     private NfCompetencias $nf_competencias;
     private NfCooperados $nf_cooperados;
     private NfNotas $nf_notas;
-    private SystemUsers $system_users;
 
     
 
@@ -111,32 +110,6 @@ class NfHistorico extends TRecord
     
         // returns the associated object
         return $this->nf_notas;
-    }
-    /**
-     * Method set_system_users
-     * Sample of usage: $var->system_users = $object;
-     * @param $object Instance of SystemUsers
-     */
-    public function set_system_users(SystemUsers $object)
-    {
-        $this->system_users = $object;
-        $this->system_users_id = $object->id;
-    }
-
-    /**
-     * Method get_system_users
-     * Sample of usage: $var->system_users->attribute;
-     * @returns SystemUsers instance
-     */
-    public function get_system_users()
-    {
-    
-        // loads the associated object
-        if (empty($this->system_users))
-            $this->system_users = new SystemUsers($this->system_users_id);
-    
-        // returns the associated object
-        return $this->system_users;
     }
 
     
