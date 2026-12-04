@@ -1,0 +1,155 @@
+:is(.rede-page, .rede-modal) .rede-tone-success {
+    --rede-tone: var(--rede-success);
+    --rede-tone-text: var(--rede-success-text);
+    --rede-tone-soft: var(--rede-success-soft);
+}
+
+:is(.rede-page, .rede-modal) .rede-tone-warning {
+    --rede-tone: var(--rede-warning);
+    --rede-tone-text: var(--rede-warning-text);
+    --rede-tone-soft: var(--rede-warning-soft);
+}
+
+:is(.rede-page, .rede-modal) .rede-tone-danger {
+    --rede-tone: var(--rede-danger);
+    --rede-tone-text: var(--rede-danger-text);
+    --rede-tone-soft: var(--rede-danger-soft);
+}
+
+:is(.rede-page, .rede-modal) .rede-tone-info {
+    --rede-tone: var(--rede-info);
+    --rede-tone-text: var(--rede-info-text);
+    --rede-tone-soft: var(--rede-info-soft);
+}
+
+:is(.rede-page, .rede-modal) .rede-tone-muted {
+    --rede-tone: var(--rede-muted);
+    --rede-tone-text: var(--rede-muted-text);
+    --rede-tone-soft: var(--rede-muted-soft);
+}
+
+:is(.rede-page, .rede-modal) .rede-icon {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -.125em;
+}
+
+:is(.rede-page, .rede-modal) .rede-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--rede-space-2);
+}
+
+:is(.rede-page, .rede-modal) .rede-btn {
+    --font-size: var(--rede-font-md);
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: var(--rede-radius-md);
+    font: 700 var(--rede-font-md)/1.25 var(--rede-font);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-primary {
+    background: var(--rede-primary);
+    color: var(--rede-on-primary);
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-primary:hover {
+    background: var(--rede-primary-dark);
+    color: var(--rede-on-primary);
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-secondary {
+    border-color: var(--rede-border);
+    background: var(--rede-surface);
+    color: var(--rede-text-label);
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-secondary:hover {
+    border-color: var(--rede-accent-border);
+    background: var(--rede-accent-soft);
+    color: var(--rede-accent);
+}
+
+:is(.rede-page, .rede-modal) .rede-btn-icon {
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: var(--rede-radius-sm);
+    font-size: 15px;
+}
+
+:is(.rede-page, .rede-modal) .rede-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    padding: 3px 8px;
+    border-radius: var(--rede-radius-pill);
+    background: var(--rede-tone-soft, var(--rede-surface-soft));
+    color: var(--rede-tone-text, var(--rede-text-label));
+    font-size: var(--rede-font-sm);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+:is(.rede-page, .rede-modal) .rede-badge-count { min-width: 28px; }
+:is(.rede-page, .rede-modal) .rede-badge-status { gap: 6px; }
+:is(.rede-page, .rede-modal) .rede-badge-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+:is(.rede-page, .rede-modal) .rede-count { font-weight: 700; }
+:is(.rede-page, .rede-modal) .rede-text-muted { color: var(--rede-text-muted); }
+:is(.rede-page, .rede-modal) .rede-note { margin: var(--rede-space-3) 0 0; font-size: var(--rede-font-sm); }
+
+:is(.rede-page, .rede-modal) .rede-alert {
+    width: 100%;
+    margin: 0;
+    padding: 10px var(--rede-space-3);
+    border: 1px solid var(--rede-border);
+    border-radius: var(--rede-radius-sm);
+    background: var(--rede-tone-soft, var(--rede-surface-soft));
+    color: var(--rede-tone-text, var(--rede-text));
+    font-size: var(--rede-font-md);
+}
+
+:is(.rede-page, .rede-modal) .rede-visually-hidden:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+:is(.rede-page, .rede-modal) :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--rede-focus);
+    outline-offset: 2px;
+}

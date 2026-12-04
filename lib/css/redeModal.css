@@ -1,0 +1,100 @@
+[role="window-wrapper"]:has(> .rede-modal) > .ui-widget-overlay,
+.modal-backdrop.rede-modal-backdrop {
+    background: #0f172a;
+    opacity: .50;
+}
+
+.rede-modal.ui-dialog {
+    --modal-header-color: var(--rede-text);
+    max-width: calc(100vw - 20px);
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--rede-radius-lg);
+    background: var(--rede-surface);
+    box-shadow: var(--rede-shadow-modal);
+}
+
+.rede-modal.modal .modal-content {
+    border: 1px solid var(--rede-border-soft);
+    border-radius: var(--rede-radius-lg);
+    background: var(--rede-surface);
+    color: var(--rede-text);
+    box-shadow: var(--rede-shadow-modal);
+}
+
+.rede-modal.ui-dialog .ui-dialog-titlebar,
+.rede-modal.modal .modal-header {
+    float: none;
+    margin: 0;
+    padding: var(--rede-space-4) var(--rede-space-5);
+    border: 0;
+    border-bottom: 1px solid var(--rede-border-soft);
+    border-radius: 0;
+    background: var(--rede-surface);
+    color: var(--rede-text);
+}
+
+.rede-modal.ui-dialog .ui-dialog-titlebar { padding: var(--rede-space-4) var(--rede-space-5) !important; }
+.rede-modal.ui-dialog .ui-dialog-titlebar::before { display: none; }
+
+.rede-modal :is(.ui-dialog-title, .modal-title) {
+    margin: 0;
+    padding: 0;
+    color: var(--rede-text);
+    font: 700 18px/1.4 var(--rede-font);
+    letter-spacing: -.01em;
+}
+
+.rede-modal.ui-dialog .ui-dialog-titlebar-close {
+    top: 50%;
+    right: var(--rede-space-4);
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    transform: translateY(-50%);
+    border: 1px solid var(--rede-border);
+    border-radius: var(--rede-radius-sm);
+    background: var(--rede-surface-soft) !important;
+    color: var(--rede-text-label);
+}
+
+.rede-modal .ui-dialog-titlebar-close .ui-icon { background: none; text-indent: 0; }
+.rede-modal .ui-dialog-titlebar-close .ui-icon::after { content: "×"; display: block; font: 20px/16px var(--rede-font); }
+
+.rede-modal.ui-dialog .ui-dialog-content {
+    clear: both;
+    max-height: calc(100dvh - 85px) !important;
+    padding: 0;
+    background: var(--rede-surface);
+    color: var(--rede-text);
+}
+
+.rede-modal :is(.rede-form, .rede-form .card) {
+    margin: 0;
+    border: 0;
+    background: var(--rede-surface);
+    color: var(--rede-text);
+    box-shadow: none;
+}
+
+.rede-modal :is(.modal-body, .rede-form .card-body) { padding: var(--rede-space-5); }
+
+.rede-modal :is(.modal-footer, .rede-form .card-footer) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--rede-space-2);
+    margin: 0;
+    padding: var(--rede-space-3) var(--rede-space-5);
+    border-top: 1px solid var(--rede-border-soft);
+    background: var(--rede-surface-soft);
+}
+
+.rede-modal.modal .rede-modal-sm { max-width: 460px; }
+.rede-modal.modal .rede-modal-lg { max-width: 850px; }
+
+@media (max-width: 520px) {
+    .rede-modal :is(.modal-body, .rede-form .card-body, .modal-footer, .rede-form .card-footer) {
+        padding-inline: var(--rede-space-3);
+    }
+}

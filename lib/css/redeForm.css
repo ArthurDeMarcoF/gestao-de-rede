@@ -1,0 +1,61 @@
+:is(.rede-page, .rede-modal) :is(.rede-form, .rede-search) {
+    --field-color: var(--rede-text);
+    --field-background: var(--rede-surface);
+}
+
+:is(.rede-page, .rede-modal) .rede-form :is(label, .rede-field-label) {
+    color: var(--rede-text-label);
+    font: 700 var(--rede-font-sm)/1.35 var(--rede-font);
+}
+
+:is(.rede-page, .rede-modal) :is(.rede-form, .rede-search) :is(
+    .tfield, .tcombo, .form-control, input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea
+) {
+    box-sizing: border-box;
+    min-height: 38px;
+    border: 1px solid var(--rede-border);
+    border-radius: var(--rede-radius-sm);
+    background: var(--rede-surface);
+    color: var(--rede-text);
+    font: var(--rede-font-md)/1.35 var(--rede-font);
+}
+
+:is(.rede-page, .rede-modal) .rede-form :is(.tfield, .tcombo, .form-control, select, textarea) {
+    padding: 7px 10px;
+}
+
+:is(.rede-page, .rede-modal) :is(.rede-form, .rede-search) :is(input, textarea)::placeholder {
+    color: var(--rede-text-muted);
+    opacity: 1;
+}
+
+:is(.rede-page, .rede-modal) :is(.rede-form, .rede-search) :is(input, select, textarea):focus {
+    border-color: var(--rede-accent);
+    box-shadow: none;
+}
+
+:is(.rede-page, .rede-modal) .rede-form :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--rede-danger);
+}
+
+:is(.rede-page, .rede-modal) .rede-form input:is([type="radio"], [type="checkbox"]) { accent-color: var(--rede-primary); }
+:is(.rede-page, .rede-modal) .rede-form :is(.rede-field-required, .rede-field-error) { color: var(--rede-danger-text); }
+
+:is(.rede-page, .rede-modal) .rede-form .rede-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: var(--rede-space-3);
+}
+
+:is(.rede-page, .rede-modal) .rede-form .rede-form-section { margin-block: var(--rede-space-4); }
+:is(.rede-page, .rede-modal) .rede-form .rede-field-label .fb-inline-field-container { width: 100%; }
+:is(.rede-page, .rede-modal) .rede-form .rede-field-label label { display: block; margin: 0 0 var(--rede-space-1); }
+:is(.rede-page, .rede-modal) .rede-form .rede-field-control { min-width: 0; }
+
+:is(.rede-page, .rede-modal) .rede-form :is(.rede-form-actions, .card-footer) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--rede-space-2);
+}
