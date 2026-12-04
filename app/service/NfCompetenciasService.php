@@ -61,6 +61,7 @@ class NfCompetenciasService
 
     // Ações registradas em nf_historico
     const ACAO_COMPETENCIA_ABERTA    = 'COMPETENCIA_ABERTA';
+    const ACAO_COMPETENCIA_EDITADA   = 'COMPETENCIA_EDITADA';
     const ACAO_OBRIGACOES_GERADAS    = 'OBRIGACOES_GERADAS';
     const ACAO_OBRIGACAO_GERADA      = 'OBRIGACAO_GERADA';
     const ACAO_OBRIGACAO_INCLUIDA    = 'OBRIGACAO_INCLUIDA';
@@ -72,6 +73,7 @@ class NfCompetenciasService
     // grupo do usuário no programa abaixo (system_program.actions/allowed_actions).
     const GRUPO_ADMIN_ID                       = 1;
     const PROGRAMA_AUTORIZACAO                 = 'NfCompetenciasList';
+    const PERMISSAO_EDITAR                     = 'onAbrir';
     const PERMISSAO_ENCERRAR_COM_PENDENCIAS    = 'onEncerrarComPendencias';
     const PERMISSAO_REABRIR                    = 'onReabrir';
 
@@ -145,6 +147,57 @@ class NfCompetenciasService
                 'competencia'        => $aux_competencia,
                 'obrigacoes_geradas' => $aux_geradas,
             ];
+        });
+    }
+
+    /**
+     * Atualiza prazo e observação de uma competência aberta com a permissão de abertura.
+     * Retorna false quando os valores informados já correspondem aos atuais.
+     */
+    public static function atualizarCompetencia(int $prm_competencia_id, string $prm_data_limite, ?string $prm_observacao = null): bool
+    {
+        return self::executar(function () use ($prm_competencia_id, $prm_data_limite, $prm_observacao) {
+            self::usuarioLogado();
+            if (!self::usuarioAutorizado(self::PERMISSAO_EDITAR))
+            {
+                throw new Exception('Usuário sem autorização para editar competências.');
+            }
+
+            $aux_competencia = self::bloquearCompetencia($prm_competencia_id);
+            self::exigirCompetenciaAberta($aux_competencia);
+
+            $aux_data_limite = self::normalizarData($prm_data_limite, 'Data limite para entrega');
+            if ($aux_data_limite < $aux_competencia->competencia)
+            {
+                throw new Exception('A data limite para entrega não pode ser anterior ao início da competência.');
+            }
+
+            $aux_alteracoes = [];
+            if ($aux_data_limite !== $aux_competencia->data_limite)
+            {
+                $aux_alteracoes[] = 'Data limite alterada de ' . self::formatarData($aux_competencia->data_limite)
+                    . ' para ' . self::formatarData($aux_data_limite) . '.';
+                $aux_competencia->data_limite = $aux_data_limite;
+            }
+
+            $aux_observacao = self::textoOuNulo($prm_observacao);
+            if ($aux_observacao !== self::textoOuNulo($aux_competencia->observacao))
+            {
+                $aux_alteracoes[] = $aux_observacao === null ? 'Observação removida.' : 'Observação atualizada.';
+                $aux_competencia->observacao = $aux_observacao;
+            }
+
+            if (!$aux_alteracoes)
+            {
+                return false;
+            }
+
+            $aux_competencia->store();
+            self::registrarHistorico(
+                $prm_competencia_id, null, self::ACAO_COMPETENCIA_EDITADA, self::ORIGEM_MANUAL,
+                implode(' ', $aux_alteracoes)
+            );
+            return true;
         });
     }
 

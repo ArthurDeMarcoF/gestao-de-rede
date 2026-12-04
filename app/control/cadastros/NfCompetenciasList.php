@@ -7,8 +7,7 @@ class NfCompetenciasList extends TPage
     private const FORM_ABERTURA = 'nf_competencias_abertura';
     private const FORM_ENCERRAMENTO = 'nf_competencias_encerramento';
     private const FORM_REABERTURA = 'nf_competencias_reabertura';
-    private const FORM_GERENCIAMENTO = 'nf_competencias_gerenciamento';
-    private const FORM_DETALHES = 'nf_competencias_detalhes';
+    private const FORM_EDICAO = 'nf_competencias_edicao';
 
     private const MESES = [
         1 => 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -88,6 +87,7 @@ class NfCompetenciasList extends TPage
         $tela = new TElement('section');
         $tela->class = 'rede-page rede-list-page nf-competencias';
         $tela->{'data-nf-competencias'} = $estado['nf_view'];
+        $tela->{'data-rede-hide-tabs'} = '';
         $tela->{'aria-labelledby'} = 'nf-competencias-titulo-' . $estado['nf_view'];
         $this->montarCabecalho($tela, $estado);
         if (($param['target_container'] ?? '') === $estado['target_container'])
@@ -385,8 +385,8 @@ class NfCompetenciasList extends TPage
         $grade->{'aria-label'} = 'Competências de notas fiscais';
         $grade->style = 'width:100%';
         $formatos = [
-            'competencia' => static function ($valor, $linha) {
-                $link = new TActionLink('', self::acaoModal('onAcompanhar', $linha->id));
+            'competencia' => static function ($valor, $linha) use ($estado) {
+                $link = new TActionLink('', self::acaoModal('onDetalhes', $linha->id, $estado));
                 $link->addStyleClass('rede-cell-link');
                 $link->{'data-rede-row-link'} = '';
                 $link->add(TElement::tag('span', self::icone('calendario'), ['class' => 'rede-cell-icon']));
@@ -485,32 +485,14 @@ class NfCompetenciasList extends TPage
     {
         if (class_exists('NfCooperadosList'))
         {
+            if (self::idVista($param) !== '')
+            {
+                self::fecharModal(self::nomeFormulario(self::FORM_EDICAO, $param));
+            }
             TApplication::loadPage('NfCooperadosList', 'onShow', ['nf_competencias_id' => (int) ($param['id'] ?? 0)]);
             return;
         }
         TToast::show('info', 'O acompanhamento de entregas estará disponível na próxima etapa.', 'topRight', 'fas:info-circle');
-    }
-
-    public static function onGerenciar($param = [])
-    {
-        try
-        {
-            $estado = self::estado($param);
-            $opcoes = [];
-            foreach (NfCompetenciasService::listarCompetencias() as $competencia)
-            {
-                $opcoes[$competencia['id']] = self::formatarCompetencia($competencia['competencia']);
-            }
-            $form = self::formModal(self::nomeFormulario(self::FORM_GERENCIAMENTO, $estado));
-            self::campoModal($form, 'Competência', self::combo('id', $opcoes, 'Selecione uma competência'));
-            $form->addAction('Consultar detalhes', self::acaoModal('onDetalhes', null, $estado), 'fas:search')
-                ->addStyleClass('rede-btn rede-btn-primary');
-            self::mostrarModal('Gerenciar competências', $form);
-        }
-        catch (Throwable $erro)
-        {
-            self::mostrarErro($erro);
-        }
     }
 
     public static function onDetalhes($param)
@@ -524,22 +506,89 @@ class NfCompetenciasList extends TPage
             }
             $estado = self::estado($param);
             $competencia = NfCompetenciasService::obterCompetencia($id);
-            $form = self::formModal(self::nomeFormulario(self::FORM_DETALHES, $estado), 'Fechar');
-            $form->addContent([self::resumo($competencia)]);
-            if ($competencia['status_codigo'] === NfCompetenciasService::COMPETENCIA_ABERTA
-                && NfCompetenciasService::usuarioAutorizado('onEncerrar'))
+            $codigo = $competencia['status_codigo'];
+            $aberta = $codigo === NfCompetenciasService::COMPETENCIA_ABERTA;
+            $editavel = $aberta && NfCompetenciasService::usuarioAutorizado(NfCompetenciasService::PERMISSAO_EDITAR);
+            $form = self::formModal(self::nomeFormulario(self::FORM_EDICAO, $estado));
+
+            $periodo = new TEntry('competencia');
+            $periodo->setValue(self::formatarCompetencia($competencia['competencia']));
+            $periodo->setEditable(false);
+            $periodo->setSize('100%');
+            $limite = new TEntry('data_limite');
+            $limite->setProperty('type', 'date');
+            $limite->setValue($competencia['data_limite']);
+            $limite->setEditable($editavel);
+            $limite->setSize('100%');
+            $status = new TEntry('status_atual');
+            $status->setValue($competencia['status_nome'] ?? self::STATUS[$codigo] ?? '—');
+            $status->setEditable(false);
+            $status->setSize('100%');
+
+            $campos = $form->addFields(
+                [self::rotuloCampo('Competência', $periodo), $periodo],
+                [self::rotuloCampo('Data limite', $limite), $limite],
+                [self::rotuloCampo('Status atual', $status), $status]
+            );
+            $campos->class = 'rede-form-stacked-fields';
+            $campos->layout = ['col-12 col-sm-4', 'col-12 col-sm-4', 'col-12 col-sm-4'];
+
+            $observacao = self::area('observacao');
+            $observacao->setValue($competencia['observacao']);
+            $observacao->setEditable($editavel);
+            $linha = $form->addFields([self::rotuloCampo('Observação (opcional)', $observacao), $observacao]);
+            $linha->class = 'rede-form-stacked-fields';
+            $linha->layout = ['col-12'];
+
+            $resumo = TElement::tag('section', [
+                TElement::tag('h2', 'Resumo da competência'),
+                self::totais($competencia['totais']),
+            ], ['class' => 'nf-edicao-resumo']);
+            $form->addContent([$resumo])->layout = ['col-12'];
+
+            $form->addActionLink('Acompanhar entregas', self::acaoModal('onAcompanhar', $id, $estado), 'fas:list')
+                ->addStyleClass('rede-btn rede-btn-secondary');
+            if ($aberta && NfCompetenciasService::usuarioAutorizado('onEncerrar'))
             {
                 $form->addActionLink('Encerrar competência', self::acaoModal('onConfirmarEncerramento', $id, $estado), 'fas:lock')
-                    ->addStyleClass('rede-btn rede-btn-primary');
+                    ->addStyleClass('rede-btn rede-btn-secondary');
             }
-            elseif ($competencia['status_codigo'] === NfCompetenciasService::COMPETENCIA_ENCERRADA
+            elseif ($codigo === NfCompetenciasService::COMPETENCIA_ENCERRADA
                 && NfCompetenciasService::usuarioAutorizado(NfCompetenciasService::PERMISSAO_REABRIR))
             {
                 $form->addActionLink('Reabrir competência', self::acaoModal('onReabrir', $id, $estado), 'fas:lock-open')
                     ->addStyleClass('rede-btn rede-btn-primary');
             }
-            self::fecharModal(self::nomeFormulario(self::FORM_GERENCIAMENTO, $estado));
-            self::mostrarModal(self::formatarCompetencia($competencia['competencia']), $form);
+            if ($editavel)
+            {
+                self::campoOculto($form, 'id', $id);
+                self::acaoFormulario($form, 'Salvar alterações', 'onSalvarEdicao', 'fas:save', $estado);
+            }
+
+            $descricao = $editavel
+                ? 'Atualize o prazo de entrega e a observação da competência.'
+                : 'Consulte o prazo, a observação e os indicadores da competência.';
+            self::mostrarModal('Editar competência', $form, $descricao, true, 'nf-competencias-edicao');
+        }
+        catch (Throwable $erro)
+        {
+            self::mostrarErro($erro);
+        }
+    }
+
+    public static function onSalvarEdicao($param = [])
+    {
+        try
+        {
+            self::exigirPermissao(NfCompetenciasService::PERMISSAO_EDITAR);
+            $formulario = self::nomeFormulario(self::FORM_EDICAO, $param);
+            self::validarEnvio($formulario);
+            $alterada = NfCompetenciasService::atualizarCompetencia(
+                (int) self::texto($_POST, 'id'),
+                self::texto($_POST, 'data_limite'),
+                self::texto($_POST, 'observacao')
+            );
+            self::concluir($formulario, $alterada ? 'Competência atualizada.' : 'Nenhuma alteração para salvar.', $param);
         }
         catch (Throwable $erro)
         {
@@ -651,7 +700,7 @@ class NfCompetenciasList extends TPage
                 $metodo = $previa['requer_autorizacao'] ? 'onEncerrarComPendencias' : 'onEncerrar';
                 self::acaoFormulario($form, 'Confirmar encerramento', $metodo, 'fas:lock', $param);
             }
-            self::fecharModal(self::nomeFormulario(self::FORM_DETALHES, $param));
+            self::fecharModal(self::nomeFormulario(self::FORM_EDICAO, $param));
             self::mostrarModal('Encerrar ' . self::formatarCompetencia($previa['competencia']), $form);
         }
         catch (Throwable $erro)
@@ -705,7 +754,7 @@ class NfCompetenciasList extends TPage
             self::campoOculto($form, 'id', $competencia['id']);
             self::campoModal($form, 'Justificativa', self::area('justificativa'));
             self::acaoFormulario($form, 'Confirmar reabertura', 'onSalvarReabertura', 'fas:lock-open', $param);
-            self::fecharModal(self::nomeFormulario(self::FORM_DETALHES, $param));
+            self::fecharModal(self::nomeFormulario(self::FORM_EDICAO, $param));
             self::mostrarModal('Reabrir ' . self::formatarCompetencia($competencia['competencia']), $form);
         }
         catch (Throwable $erro)
@@ -808,39 +857,6 @@ class NfCompetenciasList extends TPage
         TScript::create('RedeSystem.modal.close(document.getElementById(' . json_encode($formulario) . '));');
     }
 
-    private static function resumo(array $competencia): TElement
-    {
-        $resumo = new TElement('div');
-        $dados = [
-            'Competência' => self::formatarCompetencia($competencia['competencia']),
-            'Data limite' => TDate::convertToMask($competencia['data_limite'], 'yyyy-mm-dd', 'dd/mm/yyyy'),
-            'Encerrada em' => $competencia['data_encerramento'] ? date('d/m/Y H:i', strtotime($competencia['data_encerramento'])) : null,
-            'Observação' => $competencia['observacao'],
-        ];
-        $lista = new TElement('dl');
-        $lista->class = 'nf-resumo';
-        foreach ($dados as $rotulo => $valor)
-        {
-            if ($valor !== null && $valor !== '')
-            {
-                $lista->add(TElement::tag('dt', $rotulo));
-                $lista->add(TElement::tag('dd', self::escapar($valor)));
-            }
-        }
-        $lista->add(TElement::tag('dt', 'Status'));
-        $lista->add(TElement::tag('dd', self::status($competencia['status_nome'] ?? '—', $competencia['status_codigo'])));
-        $resumo->add($lista);
-        $totais = $competencia['totais'];
-        $resumo->add(self::progresso(
-            $totais['percentual_resolvido'],
-            $totais['resolvidas'],
-            $totais['por_status'][NfCompetenciasService::OBRIGACAO_DISPENSADO] ?? 0,
-            $totais['total']
-        ));
-        $resumo->add(self::totais($totais));
-        return $resumo;
-    }
-
     private static function totais(array $totais): TElement
     {
         $lista = new TElement('dl');
@@ -909,7 +925,6 @@ class NfCompetenciasList extends TPage
         return TElement::tag('div', [
             TElement::tag('div', [
                 TElement::tag('strong', number_format($valor, 0, ',', '.') . '%'),
-                TElement::tag('span', $resolvidas . '/' . $total),
             ], ['class' => 'rede-progress-label', 'aria-hidden' => 'true']),
             TElement::tag('div', [
                 TElement::tag('span', '', ['class' => 'rede-progress-segment rede-tone-success', 'style' => "width:{$larguraConcluidas}%"]),

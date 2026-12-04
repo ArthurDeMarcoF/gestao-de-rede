@@ -78,6 +78,13 @@
     resize: vertical;
 }
 
+:is(.rede-page, .rede-modal) .rede-form .rede-form-stacked-fields :is(input, textarea)[readonly] {
+    --field-disabled-background: var(--rede-surface-soft);
+    --field-disabled-border: var(--rede-border);
+    --field-disabled-text-color: var(--rede-text-label);
+    opacity: 1;
+}
+
 :is(.rede-page, .rede-modal) .rede-form :is(.rede-form-actions, .card-footer) {
     display: flex;
     flex-wrap: wrap;
