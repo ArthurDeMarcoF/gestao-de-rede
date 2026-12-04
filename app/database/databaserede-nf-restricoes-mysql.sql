@@ -97,3 +97,15 @@ CREATE INDEX idx_cooperados_ativo_obrigatorio_nf
 
 CREATE INDEX idx_cooperados_crm
     ON cooperados (crm);
+
+-- ============================================================================
+-- 6. Remoção das FKs de system_users_id (bases já instaladas)
+-- ============================================================================
+-- Os usuários reais ficam na conexão "permission"; databaserede.system_users fica
+-- vazia. system_users_id guarda apenas o id do usuário autenticado (TSession 'userid'),
+-- e os nomes são consultados pela conexão permission. As colunas são mantidas.
+-- Confirme os nomes das restrições com SHOW CREATE TABLE antes de aplicar.
+ALTER TABLE nf_competencias DROP FOREIGN KEY fk_nf_competencias_2;
+ALTER TABLE nf_cooperados   DROP FOREIGN KEY fk_nf_cooperados_4;
+ALTER TABLE nf_historico    DROP FOREIGN KEY fk_nf_historico_4;
+ALTER TABLE nf_notas        DROP FOREIGN KEY fk_nf_notas_3;

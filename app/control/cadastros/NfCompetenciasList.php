@@ -50,6 +50,8 @@ class NfCompetenciasList extends TPage
         'limpar' => '<path d="m6 6 12 12M18 6 6 18"/>',
         'lista' => '<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
         'detalhes' => '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+        'usuarios' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/>',
+        'alerta' => '<path d="M10.3 4.5 3 18a1.5 1.5 0 0 0 1.3 2.2h15.4A1.5 1.5 0 0 0 21 18L13.7 4.5a2 2 0 0 0-3.4 0ZM12 9v4m0 3h.01"/>',
     ];
 
     private static function incluirRecursos(): void
@@ -561,7 +563,7 @@ class NfCompetenciasList extends TPage
                 'Nova competência',
                 $form,
                 'Defina o período e o prazo limite para recebimento das notas fiscais.',
-                580,
+                true,
                 'nf-competencias-abertura'
             );
         }
@@ -729,13 +731,17 @@ class NfCompetenciasList extends TPage
         string $titulo,
         BootstrapFormBuilder $form,
         string $descricao = '',
-        int $largura = 520,
+        bool $largo = false,
         string $classe = ''
     ): void
     {
-        $janela = TWindow::create($titulo, $largura, null);
-        $janela->setMinWidth(0.94, $largura);
-        $janela->setDialogClass(trim('rede-modal nf-competencias-modal ' . $classe));
+        $janela = TWindow::create($titulo, $largo ? 850 : 520, null);
+        if (!$largo)
+        {
+            $janela->setMinWidth(0.94, 520);
+        }
+        $tamanho = $largo ? ' rede-modal-lg' : '';
+        $janela->setDialogClass(trim('rede-modal nf-competencias-modal' . $tamanho . ' ' . $classe));
         $janela->window_name = $form->getName();
         $janela->setProperty('name', $form->getName());
         if ($descricao !== '')
@@ -835,36 +841,48 @@ class NfCompetenciasList extends TPage
 
     private static function resumoAbertura(array $previa): TElement
     {
-        $valores = [
-            'Cooperados elegíveis' => number_format($previa['elegiveis'], 0, ',', '.'),
+        $indefinidos = $previa['obrigatoriedade_indefinida'] ?? null;
+        $temIndefinidos = $indefinidos > 0;
+        $indicadores = [
+            [
+                'Cooperados elegíveis',
+                number_format($previa['elegiveis'], 0, ',', '.'),
+                'Receberão automaticamente uma pendência de nota fiscal.',
+                'usuarios',
+                'rede-tone-success',
+            ],
+            [
+                'Obrigatoriedade indefinida',
+                $indefinidos === null ? '—' : number_format($indefinidos, 0, ',', '.'),
+                'Cooperados ativos que ainda não possuem a obrigatoriedade de NF definida.',
+                'alerta',
+                $temIndefinidos ? 'rede-tone-warning' : 'rede-tone-muted',
+            ],
         ];
-        if (isset($previa['obrigatoriedade_indefinida']))
-        {
-            $indefinidos = $previa['obrigatoriedade_indefinida'];
-            $contagem = number_format($indefinidos, 0, ',', '.');
-            $valores['Ativos com obrigatoriedade de NF indefinida'] = $indefinidos > 0
-                ? TElement::tag('span', $contagem, ['class' => 'rede-tone-warning'])
-                : $contagem;
-        }
-        $aberta = NfCompetenciasService::COMPETENCIA_ABERTA;
-        $valores['Status inicial'] = self::status(self::STATUS[$aberta], $aberta);
-
         $lista = TElement::tag('dl', [], ['class' => 'nf-abertura-indicadores']);
-        foreach ($valores as $rotulo => $valor)
+        foreach ($indicadores as [$rotulo, $valor, $descricao, $icone, $tom])
         {
             $lista->add(TElement::tag('div', [
-                TElement::tag('dt', $rotulo),
-                TElement::tag('dd', $valor),
-            ]));
+                TElement::tag('dt', [
+                    TElement::tag('span', self::icone($icone), ['class' => 'nf-abertura-resumo-icone']),
+                    TElement::tag('span', $rotulo),
+                ]),
+                TElement::tag('dd', [
+                    TElement::tag('strong', $valor),
+                    TElement::tag('span', $descricao),
+                ]),
+            ], ['class' => 'nf-abertura-card ' . $tom]));
         }
 
-        return TElement::tag('section', [
-            TElement::tag('div', [
-                TElement::tag('span', self::icone('lista'), ['class' => 'nf-abertura-resumo-icone']),
-                TElement::tag('h2', 'Resumo da abertura'),
-            ], ['class' => 'nf-abertura-resumo-titulo']),
+        $resumo = TElement::tag('section', [
+            TElement::tag('h2', 'Resumo da abertura'),
             $lista,
         ], ['class' => 'nf-abertura-resumo']);
+        if ($temIndefinidos)
+        {
+            $resumo->add(self::aviso('Os cooperados com obrigatoriedade indefinida não serão incluídos automaticamente na competência.', 'warning'));
+        }
+        return $resumo;
     }
 
     private static function progresso(float $valor, int $resolvidas, int $dispensadas, int $total): TElement

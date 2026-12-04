@@ -669,7 +669,8 @@ class NfCooperadosList extends TPage
         $lista->class = 'nf-historico';
         foreach ($historico as $item)
         {
-            $usuario = $usuarios[(int) $item['system_users_id']] ?? 'Sistema';
+            $usuarioId = (int) $item['system_users_id'];
+            $usuario = $usuarioId > 0 ? ($usuarios[$usuarioId] ?? "Usuário #{$usuarioId}") : 'Sistema';
             $meta = self::formatarDataHora((string) $item['data_criacao']) . ' · ' . self::escapar($usuario)
                 . ' · ' . self::escapar((string) $item['origem']);
             $linha = new TElement('li');
@@ -1216,6 +1217,11 @@ class NfCooperadosList extends TPage
         }
     }
 
+    /**
+     * Nomes dos usuários pela conexão permission, onde ficam os usuários reais
+     * (databaserede.system_users é vazia). TTransaction empilha conexões, então
+     * a transação de databaserede eventualmente aberta não é afetada.
+     */
     private static function nomesUsuarios(array $ids): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));

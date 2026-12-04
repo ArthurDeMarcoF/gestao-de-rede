@@ -110,6 +110,7 @@
 
 .rede-modal.modal .rede-modal-sm { max-width: 460px; }
 .rede-modal.modal .rede-modal-lg { max-width: 850px; }
+.rede-modal.ui-dialog.rede-modal-lg { max-width: 95vw; }
 
 @media (max-width: 520px) {
     .rede-modal :is(.modal-body, .rede-form .card-body, .modal-footer, .rede-form .card-footer) {

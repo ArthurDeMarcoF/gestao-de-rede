@@ -844,8 +844,7 @@ CREATE TABLE nf_competencias(
       observacao text   , 
       system_users_id int   NOT NULL  , 
  PRIMARY KEY (id),
-FOREIGN KEY(nf_competencias_status_id) REFERENCES nf_competencias_status(id),
-FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+FOREIGN KEY(nf_competencias_status_id) REFERENCES nf_competencias_status(id)) ; 
 
 CREATE TABLE nf_competencias_status( 
       id  INTEGER    NOT NULL  , 
@@ -869,8 +868,7 @@ CREATE TABLE nf_cooperados(
  PRIMARY KEY (id),
 FOREIGN KEY(nf_competencias_id) REFERENCES nf_competencias(id),
 FOREIGN KEY(nf_cooperados_status_id) REFERENCES nf_cooperados_status(id),
-FOREIGN KEY(cooperados_id) REFERENCES cooperados(id),
-FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+FOREIGN KEY(cooperados_id) REFERENCES cooperados(id)) ; 
 
 CREATE TABLE nf_cooperados_status( 
       id  INTEGER    NOT NULL  , 
@@ -894,8 +892,7 @@ CREATE TABLE nf_historico(
  PRIMARY KEY (id),
 FOREIGN KEY(nf_competencias_id) REFERENCES nf_competencias(id),
 FOREIGN KEY(nf_cooperados_id) REFERENCES nf_cooperados(id),
-FOREIGN KEY(nf_notas_id) REFERENCES nf_notas(id),
-FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+FOREIGN KEY(nf_notas_id) REFERENCES nf_notas(id)) ; 
 
 CREATE TABLE nf_notas( 
       id  INTEGER    NOT NULL  , 
@@ -918,8 +915,7 @@ CREATE TABLE nf_notas(
       system_users_id int   , 
  PRIMARY KEY (id),
 FOREIGN KEY(nf_cooperados_id) REFERENCES nf_cooperados(id),
-FOREIGN KEY(nf_notas_status_id) REFERENCES nf_notas_status(id),
-FOREIGN KEY(system_users_id) REFERENCES system_users(id)) ; 
+FOREIGN KEY(nf_notas_status_id) REFERENCES nf_notas_status(id)) ; 
 
 CREATE TABLE nf_notas_status( 
       id  INTEGER    NOT NULL  , 
