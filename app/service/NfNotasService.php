@@ -259,6 +259,49 @@ class NfNotasService
         });
     }
 
+    /**
+     * Documento armazenado de uma nota, para visualização ou download na
+     * conferência. Tamanho e SHA-256 são conferidos antes da liberação.
+     *
+     * @return array{caminho: string, nome: string, tamanho: int, pdf: bool}
+     */
+    public static function documentoNota(int $notaId): array
+    {
+        self::autorizar();
+        return self::executar(function () use ($notaId) {
+            $nota = self::consultar(
+                'SELECT id, numero_nf, path_arquivo, hash_sha256, tamanho_bytes FROM nf_notas WHERE id = ?',
+                [$notaId]
+            )[0] ?? null;
+            if (!$nota)
+            {
+                throw new DomainException('Nota fiscal não encontrada.');
+            }
+            self::conferirDocumento($nota);
+            $caminho = self::caminhoDocumento($nota['path_arquivo']);
+            $arquivo = @fopen($caminho, 'rb');
+            if ($arquivo === false)
+            {
+                throw new DomainException('O documento da nota está indisponível.');
+            }
+            try
+            {
+                self::validarPdfPortal($arquivo);
+                $pdf = true;
+            }
+            catch (DomainException $erro)
+            {
+                $pdf = false;
+            }
+            finally
+            {
+                fclose($arquivo);
+            }
+            $nome = 'nota-fiscal-' . (preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $nota['numero_nf']) ?: $nota['id']);
+            return ['caminho' => $caminho, 'nome' => $nome . ($pdf ? '.pdf' : ''), 'tamanho' => (int) $nota['tamanho_bytes'], 'pdf' => $pdf];
+        });
+    }
+
     public static function consultarRecebimentoPortal(string $uuid): ?array
     {
         self::autorizar(self::PERMISSAO_RECEBER);

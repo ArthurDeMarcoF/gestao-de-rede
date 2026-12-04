@@ -56,8 +56,8 @@ class NfCooperadosList extends TPage
     public function __construct($param = [])
     {
         parent::__construct();
-        self::include_css('lib/css/nfCooperados.css');
-        self::include_js('lib/js/nfCooperados.js');
+        self::include_css('app/lib/include/css/nfCooperados.css');
+        self::include_js('app/lib/include/js/nfCooperados.js');
     }
 
     /* =====================================================================
@@ -626,6 +626,8 @@ class NfCooperadosList extends TPage
 
             $acoes = new TElement('div');
             $acoes->class = 'nf-acoes';
+            $acoes->add(self::linkDocumento('Visualizar documento', 'fas:eye', $nota['id'], false));
+            $acoes->add(self::linkDocumento('Baixar documento', 'fas:download', $nota['id'], true));
             if ($nota['nf_notas_status_id'] === NfStatus::NOTA_PENDENTE_VALIDACAO)
             {
                 if ($podeAprovar)
@@ -963,6 +965,61 @@ class NfCooperadosList extends TPage
                 . '<p style="font-family:sans-serif">' . self::escapar(self::mensagemErro($erro)) . '</p></html>';
             exit;
         }
+    }
+
+    /**
+     * Envia o documento armazenado de uma nota para visualização (inline, só
+     * PDF) ou download. Chamado por link direto (engine.php, static=1).
+     */
+    public static function onDocumento($param = [])
+    {
+        try
+        {
+            $documento = NfNotasService::documentoNota((int) ($param['id'] ?? 0));
+            $inline = $documento['pdf'] && ($param['download'] ?? '') !== '1';
+            while (ob_get_level() > 0)
+            {
+                ob_end_clean();
+            }
+            header('Content-Type: ' . ($documento['pdf'] ? 'application/pdf' : 'application/octet-stream'));
+            header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . $documento['nome'] . '"');
+            header('Content-Length: ' . $documento['tamanho']);
+            header('Cache-Control: private, no-store, no-cache, must-revalidate');
+            header('X-Content-Type-Options: nosniff');
+            header("Content-Security-Policy: default-src 'none'; sandbox");
+            readfile($documento['caminho']);
+            exit;
+        }
+        catch (Throwable $erro)
+        {
+            while (ob_get_level() > 0)
+            {
+                ob_end_clean();
+            }
+            http_response_code($erro instanceof DomainException ? 404 : 500);
+            header('Content-Type: text/html; charset=UTF-8');
+            header('Cache-Control: private, no-store');
+            echo '<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Documento</title>'
+                . '<p style="font-family:sans-serif">' . self::escapar(self::mensagemErro($erro)) . '</p></html>';
+            exit;
+        }
+    }
+
+    private static function linkDocumento(string $rotulo, string $icone, int $notaId, bool $download): TElement
+    {
+        $link = new TElement('a');
+        $link->href = 'engine.php?' . http_build_query(array_filter([
+            'class' => self::class, 'method' => 'onDocumento', 'static' => 1, 'id' => $notaId, 'download' => $download ? 1 : null,
+        ]));
+        $link->target = '_blank';
+        $link->rel = 'noopener';
+        $link->title = $rotulo;
+        $link->{'aria-label'} = $rotulo;
+        $link->class = 'nf-acao';
+        $imagem = new TImage($icone);
+        $imagem->{'aria-hidden'} = 'true';
+        $link->add($imagem);
+        return $link;
     }
 
     private static function gerarPlanilha(array $dados, array $estado, string $arquivo): void

@@ -53,11 +53,11 @@ class NfCompetenciasList extends TPage
     {
         foreach (['redeTokens', 'redeUtils', 'redeList', 'redeForm', 'redeModal', 'nfCompetencias'] as $arquivo)
         {
-            self::include_css("lib/css/{$arquivo}.css");
+            self::include_css("app/lib/include/css/{$arquivo}.css");
         }
         foreach (['redeSystem', 'redeList', 'redeModal', 'nfCompetencias'] as $arquivo)
         {
-            self::include_js("lib/js/{$arquivo}.js");
+            self::include_js("app/lib/include/js/{$arquivo}.js");
         }
     }
 

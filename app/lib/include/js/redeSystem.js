@@ -54,7 +54,8 @@
             }
             const component = { selector, initialize, mounted: new WeakSet() };
             components.set(name, component);
-            mount(document, component);
+            // Aguarda os demais arquivos do mesmo lote (ex.: redeList) antes de montar.
+            queueMicrotask(() => mount(document, component));
         },
 
         debounce(callback, delay) {
@@ -68,6 +69,12 @@
             return run;
         },
     };
+
+    // O Builder inclui app/lib/include/js em ordem própria: os arquivos que
+    // dependem deste entram em RedeSystemQueue e são executados aqui.
+    const pending = Array.isArray(window.RedeSystemQueue) ? window.RedeSystemQueue : [];
+    window.RedeSystemQueue = { push: setup => setup(window.RedeSystem) };
+    pending.forEach(setup => setup(window.RedeSystem));
 
     observer.observe(document.documentElement, { childList: true, subtree: true });
     syncTabsBar();

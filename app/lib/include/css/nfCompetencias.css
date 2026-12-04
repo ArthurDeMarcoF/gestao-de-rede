@@ -3,7 +3,7 @@
     --rede-table-cell-padding: 8px;
 }
 
-.nf-competencias .rede-progress-label {
+.nf-competencias.rede-list-page .rede-progress-label {
     justify-content: center;
 }
 

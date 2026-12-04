@@ -1,4 +1,4 @@
-(function (system, window) {
+(window.RedeSystemQueue = window.RedeSystemQueue || []).push(function (system) {
     'use strict';
 
     if (system.modal) {
@@ -28,4 +28,4 @@
         const contents = window.jQuery('.rede-modal.ui-dialog.rede-modal-lg > .ui-dialog-content');
         contents.dialog('option', 'position', { my: 'center', at: 'center', of: window, collision: 'fit' });
     }, 80));
-})(window.RedeSystem, window);
+});

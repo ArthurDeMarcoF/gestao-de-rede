@@ -1,4 +1,4 @@
-(function (system) {
+(window.RedeSystemQueue = window.RedeSystemQueue || []).push(function (system) {
     'use strict';
 
     if (system.list) {
@@ -86,4 +86,4 @@
     }
 
     system.list = { connect };
-})(window.RedeSystem);
+});
