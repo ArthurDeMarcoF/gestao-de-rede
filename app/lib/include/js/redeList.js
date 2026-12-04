@@ -5,6 +5,70 @@
         return;
     }
 
+    function refresh(root, button, search) {
+        const href = button.getAttribute('href');
+        const action = new URL(href, document.baseURI);
+        const target = document.getElementById(action.searchParams.get('target_container'));
+        if (!target?.contains(root)) {
+            return false;
+        }
+        if (button.getAttribute('aria-busy') === 'true') {
+            return true;
+        }
+
+        const title = button.title;
+        const submittedSearch = search?.value.trim();
+        const url = href.includes('index.php') ? href.replace('index.php', 'engine.php') : `xhr-${href}`;
+        button.setAttribute('aria-busy', 'true');
+        button.setAttribute('aria-disabled', 'true');
+        button.removeAttribute('data-rede-refresh-success');
+        button.title = 'Atualizando...';
+
+        function applyResponse(html, succeeded) {
+            if (!root.isConnected || !target.contains(root)) {
+                return;
+            }
+
+            const response = document.createElement('template');
+            response.innerHTML = html || '';
+            if (!succeeded || !response.content.querySelector('[data-rede-refresh-result="success"] [data-rede-refresh]')) {
+                const message = Array.from(response.content.querySelectorAll('script:not([src])'))
+                    .find(script => script.textContent.trimStart().startsWith('__adianti_error('));
+                if (message) {
+                    window.__adianti_parse_html(message.outerHTML);
+                } else {
+                    window.__adianti_error('Erro', window.__adianti_failure_message());
+                }
+                return;
+            }
+            if (search?.value.trim() !== submittedSearch) {
+                return;
+            }
+
+            const restoreFocus = document.activeElement === button;
+            // Render the partial response through Adianti without its page-wide loading overlay.
+            window.__adianti_load_side_content(target.id, html);
+            const refreshed = target.querySelector('[data-rede-refresh-result="success"] [data-rede-refresh]');
+            if (refreshed) {
+                refreshed.setAttribute('data-rede-refresh-success', '');
+                if (restoreFocus) {
+                    refreshed.focus({ preventScroll: true });
+                }
+                window.setTimeout(() => refreshed.removeAttribute('data-rede-refresh-success'), 1500);
+            }
+        }
+
+        window.jQuery.get({ url, dataType: 'html' })
+            .always(() => {
+                button.title = title;
+                button.removeAttribute('aria-busy');
+                button.removeAttribute('aria-disabled');
+            })
+            .done(html => applyResponse(html, true))
+            .fail(request => applyResponse(request.responseText, false));
+        return true;
+    }
+
     function connect(root, { searchField, searchDelay = 350 } = {}) {
         const form = root.querySelector('[data-rede-search]');
         const search = searchField && form?.elements.namedItem(searchField);
@@ -64,6 +128,13 @@
             }
             if (event.target.closest('a, button, th[generator="adianti"], [data-rede-row]')) {
                 debounce.cancel();
+            }
+
+            const refreshButton = event.target.closest('[data-rede-refresh]');
+            if (refreshButton && !event.defaultPrevented && refresh(root, refreshButton, search)) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
             }
 
             const row = event.target.closest('[data-rede-row]');

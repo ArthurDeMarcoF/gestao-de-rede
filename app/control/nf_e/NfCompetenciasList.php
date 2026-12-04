@@ -84,12 +84,31 @@ class NfCompetenciasList extends TPage
     public function onReload($param = [])
     {
         $estado = self::estado($param);
+        $atualizacao = ($param['rede_refresh'] ?? '') === '1';
         $tela = new TElement('section');
         $tela->class = 'rede-page rede-list-page nf-competencias';
         $tela->{'data-nf-competencias'} = $estado['nf_view'];
         $tela->{'data-rede-hide-tabs'} = '';
         $tela->{'aria-labelledby'} = 'nf-competencias-titulo-' . $estado['nf_view'];
         $this->montarCabecalho($tela, $estado);
+
+        try
+        {
+            $competencias = NfCompetenciasService::listarCompetencias();
+        }
+        catch (Throwable $erro)
+        {
+            if ($atualizacao)
+            {
+                http_response_code(500);
+                self::mostrarErro($erro);
+                return;
+            }
+
+            $competencias = null;
+            $tela->add(self::aviso(self::mensagemErro($erro), 'danger'));
+        }
+
         if (($param['target_container'] ?? '') === $estado['target_container'])
         {
             parent::add($tela);
@@ -100,13 +119,8 @@ class NfCompetenciasList extends TPage
             parent::add(TElement::tag('div', $tela, ['id' => $estado['target_container']]));
         }
 
-        try
+        if ($competencias === null)
         {
-            $competencias = NfCompetenciasService::listarCompetencias();
-        }
-        catch (Throwable $erro)
-        {
-            $tela->add(self::aviso(self::mensagemErro($erro), 'danger'));
             return;
         }
 
@@ -136,6 +150,12 @@ class NfCompetenciasList extends TPage
         $pagina = 1 + intdiv(min($estado['offset'], max(0, $total - 1)), self::PAGINA);
         $estado['offset'] = ($pagina - 1) * self::PAGINA;
         $tela->add($this->criarListagem(array_slice($linhas, $estado['offset'], self::PAGINA), $total, count($competencias), $pagina, $estado));
+
+        if ($atualizacao)
+        {
+            $tela->{'data-rede-refresh-result'} = 'success';
+            TToast::show('success', 'Listagem atualizada com sucesso.', 'topRight', 'fas:check');
+        }
     }
 
     private static function correspondeBusca(string $competencia, string $busca): bool
@@ -346,10 +366,15 @@ class NfCompetenciasList extends TPage
     private function criarPaginacao(int $total, int $pagina, array $estado): TElement
     {
         $paginas = max(1, intdiv($total + self::PAGINA - 1, self::PAGINA));
-        $atualizar = new TActionLink('<i class="fas fa-sync-alt" aria-hidden="true"></i>', new TAction([$this, 'onReload'], $estado));
+        $atualizar = new TActionLink(
+            '<i class="fas fa-sync-alt rede-refresh-icon" aria-hidden="true"></i>' .
+            '<i class="fas fa-check rede-refresh-check" aria-hidden="true"></i>',
+            new TAction([$this, 'onReload'], ['rede_refresh' => '1'] + $estado)
+        );
         $atualizar->addStyleClass('rede-btn rede-btn-secondary rede-btn-sm rede-btn-icon');
         $atualizar->title = 'Atualizar lista';
         $atualizar->{'aria-label'} = 'Atualizar lista';
+        $atualizar->{'data-rede-refresh'} = '';
         $atualizar->{'data-rede-carry-search'} = '';
 
         return TElement::tag('nav', [

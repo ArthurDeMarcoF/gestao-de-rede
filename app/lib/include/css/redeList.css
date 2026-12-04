@@ -438,6 +438,26 @@
     padding: 0;
 }
 
+.rede-list-page [data-rede-refresh][aria-disabled="true"] { cursor: wait; }
+
+.rede-list-page [data-rede-refresh] .rede-refresh-check,
+.rede-list-page [data-rede-refresh-success] .rede-refresh-icon { display: none; }
+
+.rede-list-page [data-rede-refresh-success] .rede-refresh-check {
+    display: inline-block;
+    color: var(--rede-success-text);
+}
+
+@keyframes rede-refresh-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rede-list-page [data-rede-refresh][aria-busy="true"] .rede-refresh-icon {
+        animation: rede-refresh-spin 850ms linear infinite;
+    }
+}
+
 .rede-list-page .rede-paginacao-info { color: var(--rede-text-muted); font: 500 13px/1.15 var(--rede-font); white-space: nowrap; }
 
 @media (max-width: 900px) {
